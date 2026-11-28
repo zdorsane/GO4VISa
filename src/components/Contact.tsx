@@ -133,11 +133,11 @@ export function ContactPanel({
 
         <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
           <li className="sm:col-span-2">
-            <a href={`mailto:${site.email}`} className="group inline-flex min-w-0 max-w-full items-center gap-4 text-white">
+            <a href={`mailto:${site.contactEmail}`} className="group inline-flex min-w-0 max-w-full items-center gap-4 text-white">
               <span className={channelIcon}>
                 <Icon name="mail" className="h-5 w-5" />
               </span>
-              <span className="break-all underline-offset-4 group-hover:underline">{site.email}</span>
+              <span className="break-all underline-offset-4 group-hover:underline">{site.contactEmail}</span>
             </a>
           </li>
           {whatsapp && (

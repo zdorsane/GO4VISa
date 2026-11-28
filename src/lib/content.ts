@@ -15,6 +15,8 @@ export const site = {
   url: "https://go4visa.net",
   domain: "go4visa.net",
   email: "go4visa.consultation@gmail.com",
+  // address shown to visitors in the footer and the contact section
+  contactEmail: "contact@go4visa.net",
   // legal identity shown in the footer and the legal pages
   owner: "Mahdi Sedira",
   // Contact channels below are hidden on the site until they are filled in.

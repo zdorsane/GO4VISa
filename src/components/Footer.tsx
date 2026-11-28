@@ -51,8 +51,8 @@ export function Footer({
           <h2 className="text-sm font-semibold text-white">{t.contact}</h2>
           <ul className="mt-3 space-y-0.5 text-sm">
             <li>
-              <a href={`mailto:${site.email}`} className="inline-block break-all py-1 hover:text-gold">
-                {site.email}
+              <a href={`mailto:${site.contactEmail}`} className="inline-block break-all py-1 hover:text-gold">
+                {site.contactEmail}
               </a>
             </li>
             {whatsapp && (
