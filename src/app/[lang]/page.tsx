@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/Hero";
-import { Stats } from "@/components/Stats";
 import { About } from "@/components/About";
 import { Services } from "@/components/Services";
 import { Gallery } from "@/components/Gallery";
@@ -40,10 +39,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <Hero lang={lang} t={t.hero} />
-      <Stats t={t.stats} />
       <About lang={lang} t={t.about} />
       <Services lang={lang} t={t.services} />
-      <Feedback lang={lang} t={t.feedback} viewer={t.gallery} items={getFeedback(lang)} visas={getVisas()} />
+      <Feedback lang={lang} t={t.feedback} viewer={t.gallery} items={getFeedback(lang)} visas={getVisas(lang)} consent={t.consent} />
       <Gallery lang={lang} t={t.gallery} start={t.ui.getStarted} photos={getPhotos(lang)} />
       <FounderContact
         lang={lang}

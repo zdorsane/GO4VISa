@@ -4,18 +4,14 @@ import { FAQ } from "@/components/FAQ";
 import { PageCta } from "@/components/PageCta";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { faqAnswerText, getDictionary } from "@/lib/content";
-import { hasLocale, languageAlternates } from "@/lib/i18n";
+import { hasLocale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/faq">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const t = getDictionary(lang).pages.faq;
-  return {
-    title: t.metaTitle,
-    description: t.metaDescription,
-    alternates: { canonical: `/${lang}/faq`, languages: languageAlternates("/faq") },
-    openGraph: { title: `${t.metaTitle} · Go4Visa`, description: t.metaDescription, url: `/${lang}/faq` },
-  };
+  return pageMetadata({ lang, path: "/faq", title: t.metaTitle, description: t.metaDescription });
 }
 
 export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {

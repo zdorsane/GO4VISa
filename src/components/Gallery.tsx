@@ -187,7 +187,10 @@ export function Lightbox({
   );
 }
 
-/** Endless ribbon of photos; the list is rendered twice so the loop is seamless. */
+/**
+ * Ribbon of photos, each shown once: it pans slowly to its end and back (paused on hover).
+ * Visitors who prefer reduced motion get a plain horizontal scroll instead.
+ */
 function Ribbon({
   items,
   reverse,
@@ -204,34 +207,31 @@ function Ribbon({
   return (
     <div dir="ltr" className="group/ribbon overflow-hidden motion-reduce:overflow-x-auto">
       <div
-        className={`flex w-max motion-safe:animate-[g4v-marquee_var(--dur)_linear_infinite] group-hover/ribbon:[animation-play-state:paused] ${
-          reverse ? "[animation-direction:reverse]" : ""
+        className={`flex w-max motion-safe:animate-[g4v-pan_var(--dur)_ease-in-out_infinite_alternate] group-hover/ribbon:[animation-play-state:paused] ${
+          reverse ? "[animation-direction:alternate-reverse]" : ""
         }`}
         style={{ "--dur": duration } as React.CSSProperties}
       >
-        {[0, 1].map((copy) =>
-          items.map(({ p, i }) => (
-            <div key={`${copy}-${p.src}`} className="shrink-0 pe-3 md:pe-4" aria-hidden={copy === 1 || undefined}>
-              <button
-                type="button"
-                tabIndex={copy === 1 ? -1 : undefined}
-                onClick={() => onOpen(i)}
-                aria-label={`${t.open}: ${p.alt}`}
-                className="group/photo relative block h-28 overflow-hidden rounded-2xl shadow-[0_15px_35px_-20px_rgba(11,45,91,0.6)] ring-1 ring-white/60 sm:h-36 md:h-44"
-                style={{ aspectRatio: `${p.width} / ${p.height}` }}
-              >
-                <Image
-                  src={p.src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 768px) 360px, 220px"
-                  className="object-cover transition-transform duration-700 group-hover/photo:scale-110"
-                />
-                <span className="absolute inset-0 bg-linear-to-t from-midnight/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/photo:opacity-100" />
-              </button>
-            </div>
-          )),
-        )}
+        {items.map(({ p, i }) => (
+          <div key={p.src} className="shrink-0 pe-3 md:pe-4">
+            <button
+              type="button"
+              onClick={() => onOpen(i)}
+              aria-label={`${t.open}: ${p.alt}`}
+              className="group/photo relative block h-28 overflow-hidden rounded-2xl shadow-[0_15px_35px_-20px_rgba(11,45,91,0.6)] ring-1 ring-white/60 sm:h-36 md:h-44"
+              style={{ aspectRatio: `${p.width} / ${p.height}` }}
+            >
+              <Image
+                src={p.src}
+                alt={p.alt}
+                fill
+                sizes="(min-width: 768px) 360px, 220px"
+                className="object-cover transition-transform duration-700 group-hover/photo:scale-110"
+              />
+              <span className="absolute inset-0 bg-linear-to-t from-midnight/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/photo:opacity-100" />
+            </button>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -265,8 +265,8 @@ export function Gallery({
 
       {/* endless photo ribbons, full width */}
       <Reveal className="relative mt-8 -rotate-2 space-y-3 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)] md:space-y-4">
-        <Ribbon items={rowA} duration="70s" t={t} onOpen={setOpen} />
-        <Ribbon items={rowB} duration="80s" reverse t={t} onOpen={setOpen} />
+        <Ribbon items={rowA} duration="40s" t={t} onOpen={setOpen} />
+        <Ribbon items={rowB} duration="46s" reverse t={t} onOpen={setOpen} />
       </Reveal>
 
       <div className="container-brand relative">

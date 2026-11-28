@@ -8,9 +8,19 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
-  // The old destination pages were replaced by the scholarship directory: keep shared links working.
   async redirects() {
-    return [{ source: "/:lang(en|fr|ar)/destinations/:slug*", destination: "/:lang/scholarships", permanent: true }];
+    return [
+      // go4visa.net is the official address: the Vercel address answers with a 301 to the same page there
+      // (this exact host only, so preview deployments keep working)
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "go4visa.vercel.app" }],
+        destination: "https://go4visa.net/:path*",
+        statusCode: 301,
+      },
+      // The old destination pages were replaced by the scholarship directory: keep shared links working.
+      { source: "/:lang(en|fr|ar)/destinations/:slug*", destination: "/:lang/scholarships", permanent: true },
+    ];
   },
   experimental: {
     // 404 for unmatched URLs, since the root layout lives under app/[lang]

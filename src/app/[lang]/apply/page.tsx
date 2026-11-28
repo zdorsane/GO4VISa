@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/content";
-import { hasLocale, languageAlternates } from "@/lib/i18n";
+import { hasLocale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/metadata";
 import { BookingForm } from "@/components/BookingForm";
 import { GlobeHorizon } from "@/components/brand/GlobeHorizon";
 import { Icon } from "@/components/ui/Icon";
@@ -12,15 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/apply">): 
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const t = getDictionary(lang).booking;
-  return {
-    title: t.metaTitle,
-    description: t.metaDescription,
-    alternates: {
-      canonical: `/${lang}/apply`,
-      languages: languageAlternates("/apply"),
-    },
-    openGraph: { title: `${t.metaTitle} · Go4Visa`, description: t.metaDescription, url: `/${lang}/apply` },
-  };
+  return pageMetadata({ lang, path: "/apply", title: t.metaTitle, description: t.metaDescription });
 }
 
 /** Consultation booking — the single link shared on Instagram and the site's "Start your journey" buttons. */
@@ -72,7 +65,7 @@ export default async function ApplyPage({ params }: PageProps<"/[lang]/apply">) 
 
       <section aria-labelledby="booking-title" className="relative -mt-24 pb-24 md:-mt-32">
         <div className="container-brand">
-          <BookingForm lang={lang} t={t} />
+          <BookingForm lang={lang} t={t} consent={dict.consent} />
         </div>
       </section>
     </>

@@ -1,22 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
-import { useReducedMotion } from "@/lib/motion";
 import { getPlatformDict } from "@/lib/platform-i18n";
 import { deadlineStatus, type DeadlineStatus } from "@/lib/scholarships";
 import type { Locale } from "@/lib/i18n";
 import type { ListItem } from "@/lib/server/public";
 import { ScholarshipCard } from "./ScholarshipCard";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 /** Every opportunity in one list, closest deadline first; those without a fixed date come last. */
 export function Directory({ items, lang }: { items: ListItem[]; lang: Locale }) {
   const t = getPlatformDict(lang);
   const [showClosed, setShowClosed] = useState(false);
-  const reduce = useReducedMotion();
 
   // live status from the visitor's clock (the cached list may be up to an hour old)
   const now = useMemo(() => new Date(), []);
@@ -54,17 +49,11 @@ export function Directory({ items, lang }: { items: ListItem[]; lang: Locale }) 
         <p className="mt-1 text-sm text-slate">{t.directory.sorts.deadline}</p>
 
         <ul className="mt-5 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {/* CSS entrance (no JavaScript needed), so the listings are in view as soon as the page arrives */}
           {active.map((s, i) => (
-            <motion.li
-              key={s.slug}
-              className="min-w-0"
-              initial={reduce ? false : { opacity: 0, y: 36, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.6, delay: (i % 3) * 0.09, ease: EASE }}
-            >
+            <li key={s.slug} className="g4v-rise min-w-0" style={{ animationDelay: `${(i % 3) * 0.09}s` }}>
               <ScholarshipCard s={s} lang={lang} />
-            </motion.li>
+            </li>
           ))}
         </ul>
       </section>

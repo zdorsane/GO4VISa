@@ -7,11 +7,8 @@
  */
 import { defaultLocale, hasLocale, type Locale } from "./i18n";
 
-/** Consultation price shown beside the form (language-independent). */
-export const price = {
-  dzd: "1,400",
-  usd: "$5.50",
-};
+/** Consultation price shown beside the form, in Algerian dinars (language-independent). */
+export const price = { dzd: "1,400" };
 
 /** Option ids sent to the server and stored in the sheet (labels live in lib/content.ts). */
 export const HELP_OPTIONS = ["requirements", "application", "essays", "finding", "interview", "documents", "other"] as const;
@@ -25,6 +22,8 @@ export type BookingInput = {
   help: string;
   helpOther: string;
   question: string;
+  /** "yes" once the visitor ticked the Privacy Policy consent box (required). */
+  consent: string;
   company?: string; // honeypot — must stay empty
   lang?: string;
 };
@@ -40,6 +39,7 @@ const messages = {
     tooLong: "This answer is too long.",
     chooseOne: "Please choose an option.",
     otherMissing: "Please tell us what you need help with.",
+    consentMissing: "Please tick the box to continue.",
     invalidRequest: "Invalid request.",
     serverFail: "We couldn't send your booking right now. Please try again in a moment or contact us on WhatsApp.",
   },
@@ -51,6 +51,7 @@ const messages = {
     tooLong: "Cette réponse est trop longue.",
     chooseOne: "Veuillez choisir une option.",
     otherMissing: "Précisez avec quoi vous avez besoin d'aide.",
+    consentMissing: "Cochez la case pour continuer.",
     invalidRequest: "Requête invalide.",
     serverFail: "Impossible d'envoyer votre réservation pour le moment. Réessayez dans un instant ou contactez-nous sur WhatsApp.",
   },
@@ -62,6 +63,7 @@ const messages = {
     tooLong: "هذه الإجابة طويلة جدًا.",
     chooseOne: "يرجى اختيار أحد الخيارات.",
     otherMissing: "يرجى توضيح ما تحتاج إلى المساعدة فيه.",
+    consentMissing: "يرجى تحديد المربع للمتابعة.",
     invalidRequest: "طلب غير صالح.",
     serverFail: "تعذّر إرسال حجزك حاليًا. يرجى المحاولة بعد لحظات أو التواصل معنا عبر واتساب.",
   },
@@ -100,6 +102,8 @@ export function validateBooking(input: Partial<BookingInput>, lang?: string): Bo
   else if (input.help === "other" && !v("helpOther")) errors.helpOther = t.otherMissing;
   else if (v("helpOther").length > 200) errors.helpOther = t.tooLong;
 
+  if (input.consent !== "yes") errors.consent = t.consentMissing;
+
   return errors;
 }
 
@@ -115,6 +119,7 @@ export function sanitizeBooking(input: Partial<BookingInput>): BookingInput {
     help,
     helpOther: help === "other" ? clip(input.helpOther, 200) : "",
     question: clip(input.question, 2000),
+    consent: "yes",
     lang: clip(input.lang, 5),
   };
 }

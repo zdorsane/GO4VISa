@@ -76,6 +76,10 @@ export function About({ lang, t: about }: { lang: Locale; t: Dict["about"] }) {
             ))}
           </ul>
           <p className="mt-4 text-sm leading-relaxed text-slate">{about.body}</p>
+          <p className="mt-4 flex gap-3 rounded-xl bg-cloud px-4 py-3 text-sm leading-relaxed text-midnight ring-1 ring-line">
+            <Icon name="id" className="mt-0.5 h-4 w-4 shrink-0 text-ocean" />
+            {about.independence}
+          </p>
           <ButtonLink href={`/${lang}#services`} variant="midnight" className="mt-6" arrow>
             {about.cta}
           </ButtonLink>

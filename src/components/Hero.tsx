@@ -101,7 +101,7 @@ function photoStyle(i: number, time: number) {
  * blurry): they grow and come in front of the symbol on the near side, and
  * shrink and fade behind it on the far side, for a soft 3D feel.
  */
-function PhotoOrbit({ animate }: { animate: boolean }) {
+function PhotoOrbit({ animate, alt }: { animate: boolean; alt: string }) {
   const items = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
@@ -136,7 +136,7 @@ function PhotoOrbit({ animate }: { animate: boolean }) {
           {/* gold gradient border + white inner ring */}
           <span className="block h-full w-full rounded-full bg-linear-to-br from-gold via-amber to-sky p-[3px] shadow-[0_18px_35px_-12px_rgba(0,0,0,0.7)]">
             <span className="relative block h-full w-full overflow-hidden rounded-full bg-midnight ring-2 ring-white">
-              <Image src={src} alt="" fill loading="eager" sizes="(min-width: 1024px) 160px, 144px" className="object-cover" />
+              <Image src={src} alt={alt} fill loading="eager" sizes="(min-width: 1024px) 160px, 144px" className="object-cover" />
             </span>
           </span>
         </span>
@@ -169,7 +169,7 @@ export function Hero({ lang, t }: { lang: Locale; t: Dict["hero"] }) {
     <section
       ref={ref}
       aria-labelledby="hero-title"
-      className="pattern-flight relative isolate flex min-h-[min(100svh,46rem)] items-center overflow-hidden pb-28 pt-[calc(var(--g4v-header-h)+1.5rem)] md:pb-32"
+      className="pattern-flight relative isolate flex min-h-[min(100svh,46rem)] items-center overflow-hidden pb-16 pt-[calc(var(--g4v-header-h)+1.5rem)] md:pb-20"
     >
       {/* depth: sky glow behind the symbol */}
       <div
@@ -211,7 +211,7 @@ export function Hero({ lang, t }: { lang: Locale; t: Dict["hero"] }) {
 
         <motion.div style={{ y: symbolY }} className="relative mx-auto aspect-square w-full max-w-[19rem] sm:max-w-[23rem] lg:max-w-[27rem]">
           <Orbit animate={!reduce} />
-          <PhotoOrbit animate={!reduce} />
+          <PhotoOrbit animate={!reduce} alt={t.photoAlt} />
           <motion.div
             initial={reduce ? false : { opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}

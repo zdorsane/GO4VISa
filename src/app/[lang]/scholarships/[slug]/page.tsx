@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ScholarshipDetail } from "@/components/scholarships/ScholarshipDetail";
 import { site } from "@/lib/content";
 import { countryName } from "@/lib/countries";
-import { hasLocale, languageAlternates, locales } from "@/lib/i18n";
+import { hasLocale, locales } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/metadata";
 import { getPlatformDict } from "@/lib/platform-i18n";
 import { getPublicScholarship, getPublicScholarships, type PublicScholarship } from "@/lib/server/public";
 import { localize } from "@/lib/scholarships";
@@ -26,12 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/scholarshi
   const s = localize(data.scholarship, lang);
   const t = getPlatformDict(lang);
   const description = s.summary ?? `${s.institution} · ${countryName(s.country_code, lang)} · ${t.funding[s.funding_type]}`;
-  return {
-    title: s.title,
-    description,
-    alternates: { canonical: `/${lang}/scholarships/${s.slug}`, languages: languageAlternates(`/scholarships/${s.slug}`) },
-    openGraph: { type: "article", title: `${s.title} · Go4Visa`, description, url: `/${lang}/scholarships/${s.slug}` },
-  };
+  return pageMetadata({ lang, path: `/scholarships/${s.slug}`, title: s.title, description, type: "article" });
 }
 
 /** Same level or category, still open, closest deadline first. */

@@ -9,13 +9,6 @@ import washingtonSquare from "@/assets/usa/washington-square.webp";
 import lifeguard from "@/assets/usa/lifeguard.webp";
 import boardwalk from "@/assets/usa/boardwalk.webp";
 import liberty from "@/assets/usa/liberty.webp";
-import brooklynNight from "@/assets/usa/brooklyn-night.webp";
-import stepEnglish from "@/assets/usa/step-english.webp";
-import stepPeople from "@/assets/usa/step-people.webp";
-import stepWork from "@/assets/usa/step-work.webp";
-import stepCulture from "@/assets/usa/step-culture.webp";
-import stepMoney from "@/assets/usa/step-money.webp";
-import stepTravel from "@/assets/usa/step-travel.webp";
 import summerLasVegas from "@/assets/usa/summer-las-vegas.webp";
 import summerRodeoDrive from "@/assets/usa/summer-rodeo-drive.webp";
 import summerBeverlyHills from "@/assets/usa/summer-beverly-hills.webp";
@@ -79,21 +72,6 @@ export const photos = {
     alt: "Statue of Liberty at sunset, New York",
     credit: { author: "Eric Kilby", license: "CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Statue_of_Liberty_Lit_by_Sunset.jpg" },
   },
-  brooklynNight: {
-    src: brooklynNight,
-    alt: "Lower Manhattan and the Brooklyn Bridge at night",
-    credit: { author: "John Cunniff", license: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:NYC_Downtown_and_Brooklyn_Bridge_Panorama_(Explored)_(19610363205).jpg" },
-  },
-} as const;
-
-/** Images supplied by Go4Visa (not from Wikimedia, so no credit line). */
-export const stepPhotos = {
-  english: stepEnglish,
-  people: stepPeople,
-  work: stepWork,
-  culture: stepCulture,
-  money: stepMoney,
-  travel: stepTravel,
 } as const;
 
 /** Summer photos supplied by Go4Visa, shown in the shuffling gallery. */

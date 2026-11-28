@@ -4,11 +4,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Flag } from "@/components/scholarships/Flag";
-import { Reveal } from "@/components/ui/Reveal";
 import { useReducedMotion } from "@/lib/motion";
 import type { UsaSummerDict } from "@/lib/usa-summer";
 import { summerPhotos } from "./photos";
-import { SplitWords } from "./UsaMotion";
 
 /** Starting tilt of each print (server and first paint use these, then they drift at random). */
 const TILTS = [-6, 4, -3, 5, -4];
@@ -40,27 +38,14 @@ export function UsaGallery({ t }: { t: UsaSummerDict["gallery"] }) {
   }, [reduce, paused]);
 
   return (
-    <section className="pattern-flight relative isolate overflow-hidden bg-midnight py-20 md:py-28">
+    <section id="summer" aria-label={t.label} className="pattern-flight relative isolate scroll-mt-16 overflow-hidden bg-midnight py-20 md:py-28">
       <div aria-hidden className="absolute -end-24 top-0 -z-10 h-96 w-96 rounded-full bg-gold/15 blur-3xl motion-safe:animate-[g4v-drift-b_16s_ease-in-out_infinite]" />
       <div aria-hidden className="absolute -start-24 bottom-0 -z-10 h-80 w-80 rounded-full bg-ocean/25 blur-3xl motion-safe:animate-[g4v-drift-a_14s_ease-in-out_infinite]" />
       <div className="container-brand">
-        <div className="mx-auto max-w-2xl text-center">
-          <Reveal>
-            <p className="label-caps flex items-center justify-center gap-2 text-gold">
-              <Flag code="us" className="h-3.5 w-5" />
-              {t.eyebrow}
-            </p>
-          </Reveal>
-          <SplitWords text={t.title} className="mt-3 text-3xl font-extrabold text-white md:text-5xl" />
-          <Reveal delay={0.15}>
-            <p className="mt-4 text-mist md:text-lg">{t.lead}</p>
-          </Reveal>
-        </div>
-
         <ul
           onPointerEnter={() => setPaused(true)}
           onPointerLeave={() => setPaused(false)}
-          className="mt-14 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:flex lg:flex-nowrap lg:justify-center lg:gap-0"
+          className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:flex lg:flex-nowrap lg:justify-center lg:gap-0"
         >
           {order.map((idx, pos) => {
             const p = summerPhotos[idx];

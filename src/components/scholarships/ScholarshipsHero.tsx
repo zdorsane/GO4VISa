@@ -1,6 +1,6 @@
 import { GlobeHorizon } from "@/components/brand/GlobeHorizon";
 import { Reveal } from "@/components/ui/Reveal";
-import { Counter } from "@/components/Stats";
+import { Counter } from "@/components/ui/Counter";
 import { countryName } from "@/lib/countries";
 import { formatDate, getPlatformDict } from "@/lib/platform-i18n";
 import type { Locale } from "@/lib/i18n";
@@ -34,6 +34,7 @@ export function ScholarshipsHero({ lang, items }: { lang: Locale; items: PublicS
           {t.title}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-sm text-mist md:text-base">{t.lead}</p>
+        <p className="mx-auto mt-3 max-w-2xl text-xs text-mist/80 md:text-sm">{t.independence}</p>
 
         {countries.length > 0 && (
           <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label={t.country}>
@@ -46,6 +47,8 @@ export function ScholarshipsHero({ lang, items }: { lang: Locale; items: PublicS
           </ul>
         )}
 
+        {/* key figures only once something is open (never "0 opportunities") */}
+        {live.length > 0 && (
         <dl className="mx-auto mt-8 grid max-w-md grid-cols-2 gap-3">
           {stats.map((s, i) => (
             <div key={s.label} style={{ animationDelay: `${0.5 + i * 0.1}s` }} className="g4v-rise rounded-2xl bg-white/[0.07] px-4 py-4 ring-1 ring-white/15 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.12] hover:ring-gold/40">
@@ -57,6 +60,7 @@ export function ScholarshipsHero({ lang, items }: { lang: Locale; items: PublicS
             </div>
           ))}
         </dl>
+        )}
       </Reveal>
     </section>
   );

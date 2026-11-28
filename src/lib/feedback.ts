@@ -138,13 +138,26 @@ const sources: Source[] = [
 ];
 
 /**
- * Visa stickers shared by students (the visa wall under the diagram). Photos,
- * dates, QR codes, birth dates and consular officers' names are hidden, and the
- * wall shows no countries or places.
+ * Visa stickers shared by students (the visa wall). Photos, names, passport and
+ * control numbers, dates, barcodes / QR codes and the machine-readable lines are
+ * blacked out or blurred before publishing. Only add a visa with the student's
+ * written consent.
+ *
+ * `story` fills the caption "First name · Programme / destination · Year — Go4Visa
+ * helped with: …". Without it the card only says it was shared with the student's
+ * permission. Example:
+ *   story: { name: "Amina", year: 2025,
+ *            programme: { en: "Summer programme, USA", fr: "Programme d'été, USA", ar: "برنامج صيفي، أمريكا" },
+ *            helpedWith: { en: "CV, mock interview", fr: "CV, simulation d'entretien", ar: "السيرة الذاتية، محاكاة المقابلة" } },
  */
-export type VisaItem = { src: string; width: number; height: number };
+type VisaSource = {
+  src: string;
+  width: number;
+  height: number;
+  story?: { name: string; year: number; programme: Record<Locale, string>; helpedWith: Record<Locale, string> };
+};
 
-const visas: VisaItem[] = [
+const visas: VisaSource[] = [
   { src: "/feedback/usa-visa.webp", width: 1206, height: 810 },
   { src: "/feedback/netherlands-visa.webp", width: 1103, height: 807 },
   { src: "/feedback/norway-visa.webp", width: 941, height: 682 },
@@ -154,9 +167,14 @@ const visas: VisaItem[] = [
   { src: "/feedback/germany-visa-2026.webp", width: 1280, height: 849 },
 ];
 
-export function getVisas() {
-  return visas;
+export function getVisas(lang: Locale) {
+  return visas.map(({ story, ...rest }) => ({
+    ...rest,
+    story: story && { name: story.name, year: story.year, programme: story.programme[lang], helpedWith: story.helpedWith[lang] },
+  }));
 }
+
+export type VisaItem = ReturnType<typeof getVisas>[number];
 
 export function getFeedback(lang: Locale) {
   return sources.map(({ caption, ...rest }) => ({ ...rest, caption: caption[lang] }));

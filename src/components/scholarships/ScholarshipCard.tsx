@@ -247,6 +247,7 @@ export function ScholarshipCard({ s, lang }: { s: CardData; lang: Locale }) {
       <div className="relative h-52 overflow-hidden">
         <Cover
           src={s.cover_url}
+          alt={s.title}
           country={s.country_code}
           sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
           className="transition-transform duration-[1600ms] ease-out group-hover:scale-110"
@@ -312,6 +313,7 @@ export function SpotlightCard({ s, lang, priority = false }: { s: CardData; lang
     <TiltCard strength={4} className={`${shell} min-h-[30rem] bg-midnight !ring-0 md:min-h-[32rem]`}>
       <Cover
         src={s.cover_url}
+        alt={s.title}
         country={s.country_code}
         sizes="(min-width: 1024px) 50vw, 100vw"
         priority={priority}

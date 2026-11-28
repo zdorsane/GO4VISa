@@ -55,6 +55,8 @@ function Panel({
   tabId: string;
   panelId: string;
 }) {
+  // interview and visa services name their own two options; the others use writing / review
+  const m = s.modes ?? modes;
   const container: Variants = {
     hidden: {},
     show: { transition: { staggerChildren: reduce ? 0 : 0.08 } },
@@ -100,7 +102,7 @@ function Panel({
             >
               <span className="flex items-center gap-2 rounded-xl px-1.5 py-0.5 text-xs leading-snug text-mist">
                 <Icon name={f.fromIcon} className="h-4 w-4 shrink-0 text-sky" />
-                {modes[f.key].from}
+                {m[f.key].from}
               </span>
               <Connector delay={f.delay} />
               <span className="block rounded-lg bg-white px-3 py-2 shadow-[0_15px_30px_-18px_rgba(0,0,0,0.6)]">
@@ -112,14 +114,14 @@ function Panel({
                   >
                     <Icon name={f.icon} className="h-3.5 w-3.5" />
                   </span>
-                  {modes[f.key].label}
+                  {m[f.key].label}
                 </span>
                 <span className="mt-1 block text-xs leading-snug text-slate">{s[f.key]}</span>
               </span>
               <Connector delay={f.delay} />
               <span className="flex items-center gap-2 rounded-lg bg-gold/10 px-2.5 py-1.5 text-xs font-medium leading-snug text-white ring-1 ring-gold/30">
                 <Icon name={f.toIcon} className="h-4 w-4 shrink-0 text-gold" />
-                {modes[f.key].to}
+                {m[f.key].to}
               </span>
             </motion.li>
           ))}
@@ -249,7 +251,7 @@ export function Services({ lang, t }: { lang: Locale; t: Dict["services"] }) {
                     <span className="relative min-w-0 flex-1">
                       <span className={`block text-[0.62rem] font-semibold tracking-widest ${selected ? "text-gold" : "text-ocean"}`}>
                         {String(i + 1).padStart(2, "0")}
-                      </span>
+                      </span>{" "}
                       <span className="block text-sm font-semibold leading-snug">{s.title}</span>
                     </span>
                     <Icon

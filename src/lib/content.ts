@@ -11,10 +11,12 @@ import type { Locale } from "./i18n";
 /** Language-independent details. */
 export const site = {
   name: "Go4Visa",
-  // live address of the site (go4visa.com does not resolve); also used for SEO, sitemap and share previews
-  url: "https://go4visa.vercel.app",
-  domain: "go4visa.vercel.app",
+  // official address of the site (go4visa.vercel.app redirects here, see next.config.ts); also used for SEO, sitemap and share previews
+  url: "https://go4visa.net",
+  domain: "go4visa.net",
   email: "go4visa.consultation@gmail.com",
+  // legal identity shown in the footer and the legal pages
+  owner: "Mahdi Sedira",
   // Contact channels below are hidden on the site until they are filled in.
   phone: "", // TODO(content): display format, e.g. "+213 XX XX XX XX"
   phoneHref: "", // TODO(content): e.g. "tel:+213XXXXXXXXX"
@@ -39,9 +41,6 @@ export function whatsappHref(): string {
   return /^\d{8,15}$/.test(digits) ? `https://wa.me/${digits}` : "";
 }
 
-/** A number is animated as a counter; a string is shown as written. */
-export type Stat = { label: string; value: number | string; suffix?: string };
-
 export type FaqItem = {
   q: string;
   /** Answer (for the process question: the sentence before the steps). */
@@ -57,21 +56,27 @@ export function faqAnswerText(f: FaqItem): string {
   return [f.a, f.steps?.join(" → "), f.outro].filter(Boolean).join(" ");
 }
 
+/** One of the two ways a service helps: what the student brings → the help → the result. */
+export type ServiceMode = { label: string; from: string; to: string };
+
 export type Service = {
   id: string;
   icon: string;
   title: string;
   text: string;
+  /** Description of the first way of helping (writing assistance unless `modes` says otherwise). */
   writing: string;
+  /** Description of the second way of helping (expert review unless `modes` says otherwise). */
   review: string;
   note?: string;
+  /** Own labels for services where "writing assistance / expert review" does not apply. */
+  modes?: { writing: ServiceMode; review: ServiceMode };
 };
 
 const en = {
   meta: {
     title: "Go4Visa — More Than a Visa, A World of Opportunities",
-    description:
-      "Go4Visa helps Algerian students discover scholarships abroad, strengthen their applications and navigate every step of the journey, from preparing their documents and securing admission to obtaining their visa.",
+    description: "Go4Visa guides students in preparing applications for international opportunities.",
     ogLocale: "en_US",
   },
   ui: {
@@ -113,21 +118,17 @@ const en = {
     secondaryCta: "See our services",
     scroll: "Scroll to explore",
     symbolAlt: "Go4Visa symbol",
-  },
-  stats: {
-    label: "Go4Visa in numbers",
-    items: [
-      { label: "Students placed", value: 40, suffix: "+" },
-      { label: "Destinations", value: "USA, Europe, Asia & Beyond" },
-    ] as Stat[],
+    photoAlt: "A Go4Visa student during an international experience",
   },
   about: {
     eyebrow: "About Go4Visa",
     title: "Opening doors to global education",
-    lead: "We help students discover scholarships, strengthen their applications and navigate every step — from documents and admission to the visa.",
+    lead: "We help students discover scholarships, strengthen their applications and prepare for every step — from documents and admission to the visa.",
     body: "Our guidance is personal. Universities, scholarship committees and embassies make the final decisions; we help you present your strongest application at each stage.",
+    independence:
+      "Go4Visa is an independent educational consultancy. We are not a visa sponsor, an employer, a university or a government office, and we are not an official representative of any of them. Acceptance, placement and visas are decided only by the organisations and embassies concerned. We never apply, sign or attend an interview in a student's place.",
     pillars: [
-      "Personalized guidance",
+      "Personalised guidance",
       "Scholarship discovery",
       "Application preparation",
       "Admission & visa support",
@@ -147,20 +148,20 @@ const en = {
     eyebrow: "Meet the founder",
     name: "Mahdi Sedira",
     role: "Founder of Go4Visa",
-    lead: "A future doctor, passionate traveler, and the founder of Go4Visa.",
+    lead: "A future doctor, passionate traveller, and the founder of Go4Visa.",
     body: "After discovering firsthand how life-changing global opportunities can be, I created Go4Visa to help other students discover them too. Having traveled to over 15 countries, I want to make it easier for students to explore the world, unlock new possibilities, and create their own journeys.",
     quote: "Your next opportunity could be the beginning of something extraordinary.",
     photoAlt: "Portrait of Mahdi Sedira, founder of Go4Visa",
     badges: {
       countries: { value: "15+", label: "countries explored" },
       doctor: "Future doctor",
-      traveler: "Passionate traveler",
+      traveler: "Passionate traveller",
     },
   },
   services: {
     eyebrow: "What we offer",
     title: "Our services",
-    lead: "Personalized support to help you present your strongest application and pursue the opportunities that match your profile.",
+    lead: "Personalised support to help you present your strongest application and pursue the opportunities that match your profile.",
     pick: "Select a service",
     modesLabel: "Two ways we can help",
     modes: {
@@ -183,7 +184,7 @@ const en = {
         icon: "pen",
         title: "Essays: Writing & Review",
         text: "We help you develop a compelling essay tailored to your academic background, personal experiences, strengths, and the specific opportunity you are applying for.",
-        writing: "Personalized help to develop and refine your essay in your own voice.",
+        writing: "Personalised help to develop and refine your essay in your own voice.",
         review: "Detailed feedback to improve clarity, structure, relevance and overall quality.",
       },
       {
@@ -216,33 +217,41 @@ const en = {
         icon: "chat",
         title: "Interview Preparation",
         text: "We prepare you for scholarship, admission and visa interviews with realistic mock sessions, so you can present your goals and your profile with clarity and confidence.",
-        writing: "Mock interviews and coaching on the questions you are most likely to face.",
+        writing: "Realistic practice sessions on the questions you are most likely to face.",
         review: "Honest feedback on your answers, your structure and the way you come across.",
+        modes: {
+          writing: { label: "Mock interview", from: "Your profile and target opportunity", to: "Realistic interview practice" },
+          review: { label: "Interview coaching", from: "Your answers", to: "Clear advice to improve them" },
+        },
       },
       {
         id: "application-documents",
         icon: "list",
         title: "Application Documents & More",
-        text: "From document preparation and proofreading to application guidance, we help you organize and improve the materials required for your chosen opportunity.",
-        writing: "Help preparing and organizing the documents your application requires.",
+        text: "From document preparation and proofreading to application guidance, we help you organise and improve the materials required for your chosen opportunity.",
+        writing: "Help preparing and organising the documents your application requires.",
         review: "Proofreading and a final check before you submit.",
       },
       {
         id: "visa",
         icon: "plane",
         title: "Visa Process",
-        text: "We guide you through the visa process: understanding the requirements, gathering the supporting documents and preparing a complete, well-organized file for your appointment.",
-        writing: "Help building your visa file and preparing every supporting document.",
+        text: "We guide you through the visa process: understanding the requirements, gathering the supporting documents and organising a complete file for your appointment. You complete and sign your application and attend your interview yourself.",
+        writing: "Guidance on the requirements and on organising the supporting documents you gather.",
         review: "A full check of your file before your appointment.",
         note: "Visa decisions are made by the relevant authorities and cannot be guaranteed.",
+        modes: {
+          writing: { label: "File preparation", from: "Your supporting documents", to: "A complete, well-organised file" },
+          review: { label: "Document check", from: "Your completed file", to: "A list of points to fix before your appointment" },
+        },
       },
     ] as Service[],
     requestQuote: "Request a quote",
     requestQuoteAria: "Request a quote for {name}",
     quote: {
       title: "Pricing tailored to your needs",
-      text: "Prices depend on the services you choose and the documents involved. Tell us what you need and we'll send you a personalized quote.",
-      cta: "Get a personalized quote",
+      text: "Prices depend on the services you choose and the documents involved. Tell us what you need and we'll send you a personalised quote.",
+      cta: "Get a personalised quote",
     },
   },
   /** Step descriptions summarise the Go4Visa journey. */
@@ -256,7 +265,7 @@ const en = {
         icon: "search",
         label: "Discover",
         title: "Find your next opportunity.",
-        text: "Explore opportunities directly on our website and scroll down to discover the programs that best match your goals.",
+        text: "Explore opportunities directly on our website and scroll down to discover the programmes that best match your goals.",
         cta: "See the scholarships",
       },
       {
@@ -272,7 +281,7 @@ const en = {
         icon: "doc",
         label: "Apply",
         title: "We'll guide you every step of the way.",
-        text: "From preparing your documents and CV to writing your motivation letter, submitting your application, and preparing for interviews, we'll support you throughout the entire process.",
+        text: "From preparing your documents and CV to guidance and feedback on your motivation letter, preparing your application, which you submit yourself, and getting ready for interviews, we support you throughout the process.",
         cta: "",
       },
       {
@@ -280,7 +289,7 @@ const en = {
         icon: "plane",
         label: "Fly",
         title: "Your future abroad starts here.",
-        text: "Once you've secured your opportunity, we'll continue supporting you through the visa process until you're ready to take off and begin your journey abroad.",
+        text: "Once you've secured your opportunity: guidance through the visa process — you complete, sign and attend your interview yourself.",
         cta: "",
       },
     ],
@@ -303,8 +312,9 @@ const en = {
     lead: "Acceptance emails, visas and departures our students shared with us. Personal details are hidden to protect their privacy.",
     open: "View the full screenshot",
     stories: "stories shared",
-    hint: "Hover or tap a photo to discover the story",
-    visaGranted: "Visa granted",
+    helpedWith: "Go4Visa helped with",
+    permission: "Shared with the student's permission.",
+    visaAlt: "Visa shared by a Go4Visa student, personal details hidden",
     note: "Every result belongs to the student: final decisions are made by the programmes, universities and embassies.",
     visasEyebrow: "Visa wall",
     visasTitle: "Visas obtained by our students",
@@ -326,43 +336,43 @@ const en = {
         q: "What services do you offer?",
         cat: "services",
         icon: "list",
-        a: "We help students discover and apply for international opportunities, including scholarships, internships, exchange programs, and summer schools. We also provide support with CVs, motivation letters, essays, and applications.",
+        a: "We help students discover and prepare applications for international opportunities, including scholarships, internships, exchange programmes, and summer schools. We also provide support with CVs, motivation letters, essays, and applications.",
       },
       {
         q: "Which countries do you cover?",
         cat: "opportunities",
         icon: "globe",
-        a: "We explore opportunities worldwide, including Europe, the United States, Canada, and the United Kingdom. Available options depend on your profile, eligibility, and program requirements.",
+        a: "We explore opportunities worldwide, including Europe, the United States, Canada, and the United Kingdom. Available options depend on your profile, eligibility, and programme requirements.",
       },
       {
         q: "Am I eligible for international opportunities?",
         cat: "opportunities",
         icon: "check",
-        a: "There are opportunities for different academic backgrounds and experience levels. We help you assess your eligibility and find programs that match your profile. Every journey starts somewhere!",
+        a: "There are opportunities for different academic backgrounds and experience levels. We help you assess your eligibility and find programmes that match your profile. Every journey starts somewhere!",
       },
       {
         q: "How much do your services cost?",
         cat: "process",
         icon: "wallet",
-        a: "Our prices depend on the opportunity, the complexity of your application, and the level of support you need. We offer different packages, from individual document assistance to complete application guidance. Contact us for a personalized quote.",
+        a: "Our prices depend on the opportunity, the complexity of your application, and the level of support you need. We offer different packages, from individual document assistance to complete application guidance. Contact us for a personalised quote.",
       },
       {
         q: "Can you help me find fully funded scholarships?",
         cat: "opportunities",
         icon: "star",
-        a: "Yes! We help you explore fully funded and partially funded scholarships that match your profile. Depending on the program, funding may cover tuition, accommodation, travel, or living expenses. Your next opportunity could be out there!",
+        a: "Yes! We help you explore fully funded and partially funded scholarships that match your profile. Depending on the programme, funding may cover tuition, accommodation, travel, or living expenses. Your next opportunity could be out there!",
       },
       {
         q: "Can you help with my CV, motivation letter, and essays?",
         cat: "services",
         icon: "doc",
-        a: "Absolutely! We provide personalized guidance to help you create professional CVs, compelling motivation letters, and authentic essays that highlight your strengths, achievements, and ambitions.",
+        a: "Absolutely! We provide personalised guidance and feedback to help you prepare professional CVs, compelling motivation letters, and authentic essays that highlight your strengths, achievements, and ambitions.",
       },
       {
         q: "Can I apply without an English language certificate?",
         cat: "opportunities",
         icon: "cap",
-        a: "Yes, for some opportunities. Requirements vary by program, and some accept alternative proof of English proficiency. We'll help you identify opportunities that match your language level and qualifications.",
+        a: "Yes, for some opportunities. Requirements vary by programme, and some accept alternative proof of English proficiency. We'll help you identify opportunities that match your language level and qualifications.",
       },
       {
         q: "Do you help with visa applications?",
@@ -389,7 +399,7 @@ const en = {
   contact: {
     eyebrow: "Contact us",
     title: "Your next chapter starts here",
-    lead: "Have questions about scholarships or your application documents? Get in touch with our team for personalized guidance.",
+    lead: "Have questions about scholarships or your application documents? Get in touch with our team for personalised guidance.",
     whatsapp: "WhatsApp",
     journey: {
       pass: "Boarding pass",
@@ -415,8 +425,21 @@ const en = {
     footerNav: "Footer",
     social: "Social media",
     socialOn: "Go4Visa on",
-    rights: "All rights reserved.",
+    legalNav: "Legal",
+    owner: "auto-entrepreneur, Algeria",
+    kind: "Independent educational consultancy",
+    notAffiliated: "Not affiliated with any sponsor, university, programme or government",
+    privacy: "Privacy Policy",
+    terms: "Terms",
     closing: "Your future has no borders.",
+  },
+  /** Consent line shown with every form; {privacy} becomes a link to the Privacy Policy. */
+  consent: {
+    booking: "I agree that Go4Visa processes my information to answer my request, in line with the {privacy}.",
+    feedback: "I agree that Go4Visa processes my message, in line with the {privacy}.",
+    newsletter: "I agree to receive Go4Visa e-mails about new opportunities and that my e-mail address is processed in line with the {privacy}.",
+    privacy: "Privacy Policy",
+    required: "Please tick the box to continue.",
   },
   booking: {
     metaTitle: "Book your consultation",
@@ -448,7 +471,7 @@ const en = {
       email: "Email address",
       whatsapp: "WhatsApp number (with country code)",
       opportunity: "Which opportunity would you like to discuss?",
-      opportunityHint: "e.g. Gates Cambridge, MEPI Tomorrow's Leaders, an exchange programme…",
+      opportunityHint: "e.g. a scholarship, exchange or summer programme",
       reason: "Why are you interested in this opportunity?",
       help: "What do you need the most help with?",
       helpOther: "Please specify",
@@ -491,7 +514,7 @@ const en = {
       heroTitleA: "Your journey,",
       heroTitleB: "our guidance.",
       heroLead:
-        "From discovering the right opportunity to preparing for your journey abroad, we guide you through every step with personalized support and expert guidance.",
+        "From discovering the right opportunity to preparing for your journey abroad, we guide you through every step with personalised support and expert guidance.",
       book: "Book a consultation",
       explore: "See the scholarships",
       cta: {
@@ -499,6 +522,7 @@ const en = {
         text: "Let's explore the opportunities that match your goals and help you take the next step toward your future abroad.",
         contact: "Contact us",
       },
+      disclaimer: "Admission and visa decisions are made only by universities, programmes and embassies; they cannot be guaranteed.",
     },
     faq: {
       metaTitle: "Frequently asked questions",
@@ -522,8 +546,7 @@ export type Dict = typeof en;
 const fr: Dict = {
   meta: {
     title: "Go4Visa — Plus qu'un visa, un monde d'opportunités",
-    description:
-      "Go4Visa aide les étudiants algériens à découvrir des bourses à l'étranger, à renforcer leurs candidatures et à franchir chaque étape du parcours, de la préparation des documents et de l'admission jusqu'à l'obtention du visa.",
+    description: "Go4Visa accompagne les étudiants dans la préparation de leurs candidatures aux opportunités internationales.",
     ogLocale: "fr_FR",
   },
   ui: {
@@ -565,19 +588,15 @@ const fr: Dict = {
     secondaryCta: "Voir nos services",
     scroll: "Défilez pour découvrir",
     symbolAlt: "Symbole Go4Visa",
-  },
-  stats: {
-    label: "Go4Visa en chiffres",
-    items: [
-      { label: "Étudiants accompagnés", value: 40, suffix: "+" },
-      { label: "Destinations", value: "États-Unis, Europe, Asie et au-delà" },
-    ],
+    photoAlt: "Un étudiant de Go4Visa lors d'une expérience internationale",
   },
   about: {
     eyebrow: "À propos de Go4Visa",
     title: "Ouvrir les portes de l'éducation internationale",
-    lead: "Nous aidons les étudiants à découvrir des bourses, à renforcer leurs candidatures et à franchir chaque étape — des documents et de l'admission jusqu'au visa.",
+    lead: "Nous aidons les étudiants à découvrir des bourses, à renforcer leurs candidatures et à préparer chaque étape — des documents et de l'admission jusqu'au visa.",
     body: "Notre accompagnement est personnalisé. Les universités, les comités de bourses et les ambassades décident ; nous vous aidons à présenter la meilleure candidature à chaque étape.",
+    independence:
+      "Go4Visa est un cabinet de conseil en éducation indépendant. Nous ne sommes ni un sponsor de visa, ni un employeur, ni une université, ni une administration, et nous ne sommes le représentant officiel d'aucun d'entre eux. L'admission, le placement et les visas sont décidés uniquement par les organismes et les ambassades concernés. Nous ne postulons, ne signons et ne passons jamais d'entretien à la place d'un étudiant.",
     pillars: [
       "Accompagnement personnalisé",
       "Recherche de bourses",
@@ -668,8 +687,12 @@ const fr: Dict = {
         icon: "chat",
         title: "Préparation aux entretiens",
         text: "Nous vous préparons aux entretiens de bourse, d'admission et de visa grâce à des simulations réalistes, pour présenter vos objectifs et votre profil avec clarté et assurance.",
-        writing: "Des simulations d'entretien et un coaching sur les questions les plus probables.",
+        writing: "Des simulations réalistes sur les questions qui vous seront le plus probablement posées.",
         review: "Un retour honnête sur vos réponses, leur structure et votre façon de vous présenter.",
+        modes: {
+          writing: { label: "Simulation d'entretien", from: "Votre profil et l'opportunité visée", to: "Un entraînement en conditions réelles" },
+          review: { label: "Coaching d'entretien", from: "Vos réponses", to: "Des conseils clairs pour les améliorer" },
+        },
       },
       {
         id: "application-documents",
@@ -683,10 +706,14 @@ const fr: Dict = {
         id: "visa",
         icon: "plane",
         title: "Démarches de visa",
-        text: "Nous vous accompagnons dans vos démarches de visa : comprendre les conditions, réunir les pièces justificatives et préparer un dossier complet et bien organisé pour votre rendez-vous.",
-        writing: "Une aide pour constituer votre dossier de visa et préparer chaque pièce justificative.",
+        text: "Nous vous accompagnons dans vos démarches de visa : comprendre les conditions, réunir les pièces justificatives et organiser un dossier complet pour votre rendez-vous. Vous remplissez et signez vous-même votre demande et vous vous présentez vous-même à l'entretien.",
+        writing: "Des conseils sur les conditions et sur l'organisation des pièces justificatives que vous réunissez.",
         review: "Une vérification complète de votre dossier avant votre rendez-vous.",
         note: "Les décisions de visa relèvent des autorités compétentes et ne peuvent pas être garanties.",
+        modes: {
+          writing: { label: "Préparation du dossier", from: "Vos pièces justificatives", to: "Un dossier complet et bien organisé" },
+          review: { label: "Vérification des documents", from: "Votre dossier complété", to: "Les points à corriger avant votre rendez-vous" },
+        },
       },
     ],
     requestQuote: "Demander un devis",
@@ -723,7 +750,7 @@ const fr: Dict = {
         icon: "doc",
         label: "Postuler",
         title: "Nous vous accompagnons à chaque étape.",
-        text: "De la préparation de vos documents et de votre CV à la rédaction de votre lettre de motivation, en passant par le dépôt de votre candidature et la préparation aux entretiens, nous vous accompagnons tout au long du processus.",
+        text: "De la préparation de vos documents et de votre CV aux conseils et retours sur votre lettre de motivation, en passant par la préparation de votre candidature, que vous déposez vous-même, et la préparation aux entretiens, nous vous accompagnons tout au long du processus.",
         cta: "",
       },
       {
@@ -731,7 +758,7 @@ const fr: Dict = {
         icon: "plane",
         label: "S'envoler",
         title: "Votre avenir à l'étranger commence ici.",
-        text: "Une fois votre opportunité obtenue, nous continuons à vous accompagner dans vos démarches de visa jusqu'à ce que vous soyez prêt à décoller et à commencer votre aventure à l'étranger.",
+        text: "Une fois votre opportunité obtenue : un accompagnement dans les démarches de visa — vous remplissez et signez vous-même votre demande et vous vous présentez vous-même à l'entretien.",
         cta: "",
       },
     ],
@@ -754,8 +781,9 @@ const fr: Dict = {
     lead: "Des e-mails d'acceptation, des visas et des départs partagés par nos étudiants. Les informations personnelles sont masquées pour protéger leur vie privée.",
     open: "Voir la capture en entier",
     stories: "histoires partagées",
-    hint: "Survolez ou touchez une photo pour découvrir son histoire",
-    visaGranted: "Visa obtenu",
+    helpedWith: "Go4Visa a aidé pour",
+    permission: "Partagé avec l'accord de l'étudiant.",
+    visaAlt: "Visa partagé par un étudiant de Go4Visa, informations personnelles masquées",
     note: "Chaque réussite appartient à l'étudiant : les décisions finales relèvent des programmes, des universités et des ambassades.",
     visasEyebrow: "Mur des visas",
     visasTitle: "Les visas obtenus par nos étudiants",
@@ -777,7 +805,7 @@ const fr: Dict = {
         q: "Quels services proposez-vous ?",
         cat: "services",
         icon: "list",
-        a: "Nous aidons les étudiants à découvrir des opportunités internationales et à y postuler : bourses, stages, programmes d'échange et écoles d'été. Nous les accompagnons aussi pour leurs CV, lettres de motivation, essais et candidatures.",
+        a: "Nous aidons les étudiants à découvrir des opportunités internationales et à préparer leurs candidatures : bourses, stages, programmes d'échange et écoles d'été. Nous les accompagnons aussi pour leurs CV, lettres de motivation, essais et candidatures.",
       },
       {
         q: "Quels pays couvrez-vous ?",
@@ -807,7 +835,7 @@ const fr: Dict = {
         q: "Pouvez-vous m'aider pour mon CV, ma lettre de motivation et mes essais ?",
         cat: "services",
         icon: "doc",
-        a: "Absolument ! Nous vous accompagnons de façon personnalisée pour créer un CV professionnel, une lettre de motivation convaincante et des essais authentiques qui mettent en valeur vos points forts, vos réalisations et vos ambitions.",
+        a: "Absolument ! Nous vous accompagnons de façon personnalisée, avec conseils et retours, pour préparer un CV professionnel, une lettre de motivation convaincante et des essais authentiques qui mettent en valeur vos points forts, vos réalisations et vos ambitions.",
       },
       {
         q: "Puis-je postuler sans certificat de langue anglaise ?",
@@ -866,8 +894,20 @@ const fr: Dict = {
     footerNav: "Pied de page",
     social: "Réseaux sociaux",
     socialOn: "Go4Visa sur",
-    rights: "Tous droits réservés.",
+    legalNav: "Mentions légales",
+    owner: "auto-entrepreneur, Algérie",
+    kind: "Cabinet de conseil en éducation indépendant",
+    notAffiliated: "Sans lien avec aucun sponsor, université, programme ou gouvernement",
+    privacy: "Politique de confidentialité",
+    terms: "Conditions d'utilisation",
     closing: "Votre avenir n'a pas de frontières.",
+  },
+  consent: {
+    booking: "J'accepte que Go4Visa traite mes informations pour répondre à ma demande, conformément à la {privacy}.",
+    feedback: "J'accepte que Go4Visa traite mon message, conformément à la {privacy}.",
+    newsletter: "J'accepte de recevoir les e-mails de Go4Visa sur les nouvelles opportunités et que mon adresse soit traitée conformément à la {privacy}.",
+    privacy: "politique de confidentialité",
+    required: "Cochez la case pour continuer.",
   },
   booking: {
     metaTitle: "Réservez votre consultation",
@@ -899,7 +939,7 @@ const fr: Dict = {
       email: "Adresse e-mail",
       whatsapp: "Numéro WhatsApp (avec l'indicatif du pays)",
       opportunity: "De quelle opportunité souhaitez-vous parler ?",
-      opportunityHint: "ex. Gates Cambridge, MEPI Tomorrow's Leaders, un programme d'échange…",
+      opportunityHint: "ex. une bourse, un programme d'échange ou un programme d'été",
       reason: "Pourquoi cette opportunité vous intéresse-t-elle ?",
       help: "Pour quoi avez-vous le plus besoin d'aide ?",
       helpOther: "Précisez",
@@ -950,6 +990,7 @@ const fr: Dict = {
         text: "Explorons ensemble les opportunités qui correspondent à vos objectifs et franchissons la prochaine étape vers votre avenir à l'étranger.",
         contact: "Nous contacter",
       },
+      disclaimer: "Les décisions d'admission et de visa relèvent uniquement des universités, des programmes et des ambassades ; elles ne peuvent pas être garanties.",
     },
     faq: {
       metaTitle: "Questions fréquentes",
@@ -971,8 +1012,7 @@ const fr: Dict = {
 const ar: Dict = {
   meta: {
     title: "Go4Visa — أكثر من مجرد تأشيرة، عالم من الفرص",
-    description:
-      "تساعد Go4Visa الطلبة الجزائريين على اكتشاف المنح الدراسية في الخارج، وتقوية ملفات ترشحهم، واجتياز كل مراحل الرحلة، من تحضير الوثائق والحصول على القبول إلى الحصول على التأشيرة.",
+    description: "ترافق Go4Visa الطلبة في تحضير ملفات ترشحهم للفرص الدولية.",
     ogLocale: "ar_DZ",
   },
   ui: {
@@ -1014,19 +1054,15 @@ const ar: Dict = {
     secondaryCta: "اكتشف خدماتنا",
     scroll: "مرّر للاكتشاف",
     symbolAlt: "رمز Go4Visa",
-  },
-  stats: {
-    label: "Go4Visa بالأرقام",
-    items: [
-      { label: "طالب رافقناهم", value: 40, suffix: "+" },
-      { label: "الوجهات", value: "أمريكا، أوروبا، آسيا وما بعدها" },
-    ],
+    photoAlt: "أحد طلبة Go4Visa خلال تجربة دولية",
   },
   about: {
     eyebrow: "من نحن",
     title: "نفتح لك أبواب التعليم العالمي",
-    lead: "نساعد الطلبة على اكتشاف المنح، وتقوية ملفات ترشحهم، واجتياز كل مرحلة — من الوثائق والقبول إلى التأشيرة.",
+    lead: "نساعد الطلبة على اكتشاف المنح، وتقوية ملفات ترشحهم، والتحضير لكل مرحلة — من الوثائق والقبول إلى التأشيرة.",
     body: "مرافقتنا شخصية. الجامعات ولجان المنح والسفارات هي صاحبة القرار؛ ونحن نساعدك على تقديم أقوى ملف في كل مرحلة.",
+    independence:
+      "Go4Visa مكتب استشارات تعليمية مستقل. لسنا كفيلًا للتأشيرة ولا صاحب عمل ولا جامعة ولا إدارة حكومية، ولسنا ممثلًا رسميًا لأيّ منها. يعود القرار في القبول والتوظيف والتأشيرات حصريًا إلى الهيئات والسفارات المعنية. لا نترشح ولا نوقّع ولا نحضر أي مقابلة مكان الطالب أبدًا.",
     pillars: ["مرافقة شخصية", "البحث عن المنح", "تحضير ملفات الترشح", "دعم القبول والتأشيرة"],
     cta: "اكتشف خدماتنا",
     logoAlt: "شعار Go4Visa: حرف G دائري مع قبعة تخرج وطائرة على مسار ذهبي",
@@ -1112,8 +1148,12 @@ const ar: Dict = {
         icon: "chat",
         title: "التحضير للمقابلات",
         text: "نحضّرك لمقابلات المنح والقبول والتأشيرة عبر محاكاة واقعية، لتقدّم أهدافك وملفك بوضوح وثقة.",
-        writing: "محاكاة مقابلات وتدريب على الأسئلة الأكثر احتمالًا.",
+        writing: "تدريب واقعي على الأسئلة الأكثر احتمالًا.",
         review: "ملاحظات صريحة حول إجاباتك وبنيتها وطريقة تقديمك لنفسك.",
+        modes: {
+          writing: { label: "محاكاة المقابلة", from: "ملفك والفرصة المستهدفة", to: "تدريب في ظروف حقيقية" },
+          review: { label: "التدريب على المقابلة", from: "إجاباتك", to: "نصائح واضحة لتحسينها" },
+        },
       },
       {
         id: "application-documents",
@@ -1127,10 +1167,14 @@ const ar: Dict = {
         id: "visa",
         icon: "plane",
         title: "إجراءات التأشيرة",
-        text: "نرافقك في إجراءات التأشيرة: فهم الشروط، وجمع الوثائق الداعمة، وتحضير ملف كامل ومنظّم لموعدك.",
-        writing: "مساعدة في إعداد ملف التأشيرة وتحضير كل وثيقة داعمة.",
+        text: "نرافقك في إجراءات التأشيرة: فهم الشروط، وجمع الوثائق الداعمة، وتنظيم ملف كامل لموعدك. أنت من يملأ طلبه ويوقّعه ويحضر المقابلة بنفسه.",
+        writing: "نصائح حول الشروط وحول تنظيم الوثائق الداعمة التي تجمعها.",
         review: "مراجعة كاملة لملفك قبل موعدك.",
         note: "قرارات التأشيرة تعود للسلطات المختصة ولا يمكن ضمانها.",
+        modes: {
+          writing: { label: "تحضير الملف", from: "وثائقك الداعمة", to: "ملف كامل ومنظّم" },
+          review: { label: "التحقق من الوثائق", from: "ملفك المكتمل", to: "النقاط التي يجب تصحيحها قبل موعدك" },
+        },
       },
     ],
     requestQuote: "اطلب عرض سعر",
@@ -1167,7 +1211,7 @@ const ar: Dict = {
         icon: "doc",
         label: "ترشّح",
         title: "نرافقك في كل خطوة.",
-        text: "من تحضير وثائقك وسيرتك الذاتية إلى كتابة رسالة التحفيز، وتقديم ترشحك، والتحضير للمقابلات، نرافقك طوال المسار.",
+        text: "من تحضير وثائقك وسيرتك الذاتية إلى النصائح والملاحظات حول رسالة التحفيز، وتحضير ملف ترشحك الذي تودعه بنفسك، والتحضير للمقابلات، نرافقك طوال المسار.",
         cta: "",
       },
       {
@@ -1175,7 +1219,7 @@ const ar: Dict = {
         icon: "plane",
         label: "سافر",
         title: "مستقبلك في الخارج يبدأ هنا.",
-        text: "بعد حصولك على الفرصة، نواصل مرافقتك في إجراءات التأشيرة حتى تكون مستعدًا للإقلاع وبدء رحلتك في الخارج.",
+        text: "بعد حصولك على الفرصة: مرافقة في إجراءات التأشيرة — أنت من يملأ الطلب ويوقّعه ويحضر المقابلة بنفسه.",
         cta: "",
       },
     ],
@@ -1198,8 +1242,9 @@ const ar: Dict = {
     lead: "رسائل قبول وتأشيرات ولحظات سفر شاركها معنا طلبتنا. تم إخفاء المعلومات الشخصية حفاظًا على خصوصيتهم.",
     open: "عرض الصورة كاملة",
     stories: "قصة مشتركة",
-    hint: "مرّر أو اضغط على صورة لاكتشاف قصتها",
-    visaGranted: "تأشيرة مقبولة",
+    helpedWith: "ساعدت Go4Visa في",
+    permission: "نُشرت بموافقة الطالب.",
+    visaAlt: "تأشيرة شاركها أحد طلبة Go4Visa، مع إخفاء المعلومات الشخصية",
     note: "كل نجاح هو ثمرة جهد الطالب: القرارات النهائية تعود للبرامج والجامعات والسفارات.",
     visasEyebrow: "جدار التأشيرات",
     visasTitle: "تأشيرات حصل عليها طلبتنا",
@@ -1221,7 +1266,7 @@ const ar: Dict = {
         q: "ما هي الخدمات التي تقدّمونها؟",
         cat: "services",
         icon: "list",
-        a: "نساعد الطلبة على اكتشاف الفرص الدولية والترشح لها، بما في ذلك المنح الدراسية والتربصات وبرامج التبادل والمدارس الصيفية. كما نرافقهم في السير الذاتية ورسائل التحفيز والمقالات والترشحات.",
+        a: "نساعد الطلبة على اكتشاف الفرص الدولية وتحضير ملفات ترشحهم لها، بما في ذلك المنح الدراسية والتربصات وبرامج التبادل والمدارس الصيفية. كما نرافقهم في السير الذاتية ورسائل التحفيز والمقالات والترشحات.",
       },
       {
         q: "ما هي البلدان التي تغطّونها؟",
@@ -1310,8 +1355,20 @@ const ar: Dict = {
     footerNav: "تذييل الصفحة",
     social: "شبكات التواصل الاجتماعي",
     socialOn: "Go4Visa على",
-    rights: "جميع الحقوق محفوظة.",
+    legalNav: "معلومات قانونية",
+    owner: "مقاول ذاتي، الجزائر",
+    kind: "مكتب استشارات تعليمية مستقل",
+    notAffiliated: "لا علاقة لنا بأي كفيل أو جامعة أو برنامج أو حكومة",
+    privacy: "سياسة الخصوصية",
+    terms: "شروط الاستخدام",
     closing: "مستقبلك بلا حدود.",
+  },
+  consent: {
+    booking: "أوافق على أن تعالج Go4Visa معلوماتي للرد على طلبي، وفقًا لـ{privacy}.",
+    feedback: "أوافق على أن تعالج Go4Visa رسالتي، وفقًا لـ{privacy}.",
+    newsletter: "أوافق على تلقّي رسائل Go4Visa حول الفرص الجديدة وعلى معالجة بريدي الإلكتروني وفقًا لـ{privacy}.",
+    privacy: "سياسة الخصوصية",
+    required: "يرجى تحديد المربع للمتابعة.",
   },
   booking: {
     metaTitle: "احجز استشارتك",
@@ -1343,7 +1400,7 @@ const ar: Dict = {
       email: "البريد الإلكتروني",
       whatsapp: "رقم الواتساب (مع رمز البلد)",
       opportunity: "ما هي الفرصة التي تريد مناقشتها؟",
-      opportunityHint: "مثال: Gates Cambridge، MEPI Tomorrow's Leaders، برنامج تبادل…",
+      opportunityHint: "مثال: منحة دراسية، برنامج تبادل أو برنامج صيفي",
       reason: "لماذا تهتم بهذه الفرصة؟",
       help: "في ماذا تحتاج إلى المساعدة أكثر؟",
       helpOther: "يرجى التوضيح",
@@ -1393,6 +1450,7 @@ const ar: Dict = {
         text: "لنستكشف معًا الفرص التي تناسب أهدافك ونساعدك على الخطوة التالية نحو مستقبلك في الخارج.",
         contact: "تواصل معنا",
       },
+      disclaimer: "قرارات القبول والتأشيرة تتخذها الجامعات والبرامج والسفارات وحدها، ولا يمكن ضمانها.",
     },
     faq: {
       metaTitle: "الأسئلة الشائعة",

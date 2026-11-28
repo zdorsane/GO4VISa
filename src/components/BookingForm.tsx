@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n";
 import { HELP_OPTIONS, price, validateBooking, type BookingErrors, type BookingInput } from "@/lib/booking";
 import { useReducedMotion } from "@/lib/motion";
 import { ButtonLink, buttonClasses } from "./ui/Button";
+import { ConsentCheckbox } from "./ui/ConsentCheckbox";
 import { Icon } from "./ui/Icon";
 import { Reveal } from "./ui/Reveal";
 
@@ -22,11 +23,12 @@ const empty: BookingInput = {
   help: "",
   helpOther: "",
   question: "",
+  consent: "",
   company: "",
 };
 
 /** Order of the questions on the page — used to focus the first error. */
-const ORDER: Key[] = ["name", "email", "whatsapp", "opportunity", "reason", "help", "helpOther", "question"];
+const ORDER: Key[] = ["name", "email", "whatsapp", "opportunity", "reason", "help", "helpOther", "question", "consent"];
 
 const inputBase =
   "mt-2 block w-full rounded-xl border bg-cloud px-4 py-3 text-midnight placeholder:text-slate/60 transition-colors focus:border-ocean focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky/30";
@@ -58,7 +60,7 @@ function Group({ n, title, children }: { n: number; title: string; children: Rea
     <fieldset className="grid gap-5 border-t border-line pt-8 first:border-t-0 first:pt-0 sm:grid-cols-2">
       <legend className="contents">
         <span className="flex items-center gap-3 sm:col-span-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-midnight text-sm font-semibold text-gold">{n}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-midnight text-sm font-semibold text-gold">{n}</span>{" "}
           <span className="text-lg font-semibold text-midnight">{title}</span>
         </span>
       </legend>
@@ -123,12 +125,9 @@ function PriceCard({ t }: { t: T }) {
     <div className="overflow-hidden rounded-brand-lg bg-midnight text-white shadow-[0_30px_60px_-25px_rgba(11,45,91,0.5)]">
       <div className="bg-linear-to-br from-ocean/40 to-transparent p-6">
         <p className="label-caps !text-[0.68rem] text-gold">{t.price}</p>
-        <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-          <span dir="ltr" className="flex items-baseline gap-2">
-            <span className="text-5xl font-bold tracking-tight">{price.dzd}</span>
-            <span className="text-xl font-semibold text-gold">DA</span>
-          </span>
-          <span dir="ltr" className="ms-1 text-sm text-mist">≈ {price.usd}</span>
+        <p dir="ltr" className="mt-3 flex items-baseline gap-2">
+          <span className="text-5xl font-bold tracking-tight">{price.dzd}</span>{" "}
+          <span className="text-xl font-semibold text-gold">DA</span>
         </p>
       </div>
       <p className="flex items-start gap-3 border-t border-white/10 px-6 py-4 text-sm text-mist">
@@ -185,7 +184,7 @@ function WhatsAppBubble({ t }: { t: T }) {
   );
 }
 
-export function BookingForm({ lang, t }: { lang: Locale; t: T }) {
+export function BookingForm({ lang, t, consent }: { lang: Locale; t: T; consent: Dict["consent"] }) {
   const uid = useId();
   const [values, setValues] = useState<BookingInput>(empty);
   const [errors, setErrors] = useState<BookingErrors>({});
@@ -317,11 +316,29 @@ export function BookingForm({ lang, t }: { lang: Locale; t: T }) {
 
               </div>
 
-              {/* honeypot */}
-              <div aria-hidden className="absolute -start-[9999px] h-0 w-0 overflow-hidden">
-                <label htmlFor={id("company")}>Company</label>
-                <input id={id("company")} name="company" tabIndex={-1} autoComplete="off" value={values.company} onChange={(e) => setValue("company", e.target.value)} />
+              <div className="mt-8">
+                <ConsentCheckbox
+                  id={id("consent")}
+                  lang={lang}
+                  t={consent}
+                  kind="booking"
+                  checked={values.consent === "yes"}
+                  onChange={(on) => setValue("consent", on ? "yes" : "")}
+                  error={!!errors.consent}
+                />
               </div>
+
+              {/* anti-spam trap: never displayed, so only bots fill it in */}
+              <input
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden
+                hidden
+                value={values.company}
+                onChange={(e) => setValue("company", e.target.value)}
+              />
 
               <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-slate" aria-live="polite">

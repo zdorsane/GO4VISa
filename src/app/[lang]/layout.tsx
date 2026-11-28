@@ -1,77 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { Cairo, Montserrat } from "next/font/google";
 import { notFound } from "next/navigation";
 import { getDictionary, site } from "@/lib/content";
-import { hasLocale, isRtl, languageAlternates, locales } from "@/lib/i18n";
+import { hasLocale, isRtl, locales } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/metadata";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { THEME_SCRIPT } from "@/components/ThemeToggle";
 import "../globals.css";
 
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-// Arabic pages: Montserrat has no Arabic glyphs.
-const cairo = Cairo({
-  variable: "--font-arabic",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
+// Generic search terms only: no programme, sponsor or organisation names.
 const KEYWORDS = {
-  en: ["study abroad Algeria", "scholarships for Algerian students"],
-  fr: ["étudier à l'étranger Algérie", "bourses pour étudiants algériens"],
-  ar: ["الدراسة في الخارج الجزائر", "منح دراسية للطلاب الجزائريين"],
+  en: ["study abroad Algeria", "scholarships for Algerian students", "international opportunities for students", "educational consultancy"],
+  fr: ["étudier à l'étranger Algérie", "bourses pour étudiants algériens", "opportunités internationales pour étudiants", "conseil en éducation"],
+  ar: ["الدراسة في الخارج الجزائر", "منح دراسية للطلاب الجزائريين", "فرص دولية للطلبة", "استشارات تعليمية"],
 };
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
+/** Defaults for every page (and the home page's own metadata). */
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const t = getDictionary(lang).meta;
+  const home = pageMetadata({ lang, path: "", title: t.title, description: t.description });
   return {
+    ...home,
     metadataBase: new URL(site.url),
     title: { default: t.title, template: "%s · Go4Visa" },
-    description: t.description,
-    keywords: [
-      "Go4Visa",
-      ...KEYWORDS[lang],
-      "Gates Cambridge",
-      "MEPI Tomorrow's Leaders",
-      "Hansen Leadership Institute",
-      "Fulbright",
-      "WIPO internship",
-      "FAO volunteer",
-      "USTC winter camp",
-    ],
-    alternates: {
-      canonical: `/${lang}`,
-      languages: languageAlternates(),
-    },
+    keywords: ["Go4Visa", ...KEYWORDS[lang]],
     openGraph: {
-      type: "website",
-      siteName: "Go4Visa",
-      url: `${site.url}/${lang}`,
-      title: t.title,
-      description: t.description,
-      locale: t.ogLocale,
+      ...home.openGraph,
       alternateLocale: locales.filter((l) => l !== lang).map((l) => getDictionary(l).meta.ogLocale),
-      images: [{ url: "/assets/go4visa-logo.jpg", width: 1280, height: 1133, alt: "Go4Visa logo" }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: t.title,
-      description: t.description,
-      images: ["/assets/go4visa-logo.jpg"],
     },
   };
 }
@@ -91,10 +53,13 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={lang}
       dir={isRtl(lang) ? "rtl" : "ltr"}
-      className={`${montserrat.variable} ${cairo.variable} antialiased`}
+      className="antialiased"
       suppressHydrationWarning
     >
       <head>
+        {/* fonts are self-hosted (see globals.css); preload the ones this language needs first */}
+        <link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {isRtl(lang) && <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossOrigin="" />}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">

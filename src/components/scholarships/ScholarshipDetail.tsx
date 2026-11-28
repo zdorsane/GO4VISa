@@ -46,7 +46,7 @@ export function ScholarshipDetail({
       <section className="pattern-flight relative isolate overflow-hidden pb-28 pt-[calc(var(--g4v-header-h)+2.5rem)] md:min-h-[30rem]">
         {s.cover_url && (
           <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden">
-            <Cover src={s.cover_url} country={s.country_code} sizes="100vw" priority className="g4v-kenburns" />
+            <Cover src={s.cover_url} alt={s.title} country={s.country_code} sizes="100vw" priority className="g4v-kenburns" />
           </div>
         )}
         <div aria-hidden className={`absolute inset-0 -z-10 ${s.cover_url ? "bg-linear-to-b from-midnight/85 via-midnight/55 to-midnight" : "bg-linear-to-b from-navy/80 via-midnight/50 to-midnight/95"}`} />
@@ -73,7 +73,7 @@ export function ScholarshipDetail({
               <span className="keep-light flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white text-3xl shadow-lg">
                 {s.logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element -- institution logos come from many hosts
-                  <img src={s.logo_url} alt="" className="h-full w-full object-contain p-2" />
+                  <img src={s.logo_url} alt={s.institution} className="h-full w-full object-contain p-2" />
                 ) : (
                   <Flag code={s.country_code} className="h-8 w-11" />
                 )}

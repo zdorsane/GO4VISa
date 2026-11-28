@@ -9,12 +9,15 @@ const OPTIMIZABLE = /^(\/|https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.co
  */
 export function Cover({
   src,
+  alt = "",
   country,
   sizes,
   priority = false,
   className = "",
 }: {
   src: string | null;
+  /** Description of the photo (usually the opportunity's title). */
+  alt?: string;
   country: string;
   sizes: string;
   priority?: boolean;
@@ -31,8 +34,8 @@ export function Cover({
     );
   }
   if (OPTIMIZABLE.test(src)) {
-    return <Image src={src} alt="" fill sizes={sizes} priority={priority} className={`object-cover ${className}`} />;
+    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`object-cover ${className}`} />;
   }
   // eslint-disable-next-line @next/next/no-img-element -- covers from other hosts are not in images.remotePatterns
-  return <img src={src} alt="" loading={priority ? "eager" : "lazy"} className={`absolute inset-0 h-full w-full object-cover ${className}`} />;
+  return <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} className={`absolute inset-0 h-full w-full object-cover ${className}`} />;
 }

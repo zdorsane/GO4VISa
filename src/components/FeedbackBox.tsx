@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ConsentCheckbox } from "./ui/ConsentCheckbox";
 import { Icon } from "./ui/Icon";
+import type { Dict } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 
 const T = {
@@ -57,8 +59,10 @@ const T = {
 } satisfies Record<Locale, unknown>;
 
 /** Small glass card where a student leaves a rating and a message (read in the back-office). */
-export function FeedbackBox({ lang }: { lang: Locale }) {
+export function FeedbackBox({ lang, consent }: { lang: Locale; consent: Dict["consent"] }) {
   const t = T[lang];
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -72,12 +76,13 @@ export function FeedbackBox({ lang }: { lang: Locale }) {
     if (name.length < 2) return setError(t.errName);
     if (message.length < 10) return setError(t.errMessage);
     setError(null);
+    if (!agreed) return setConsentError(true);
     setState("sending");
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, message, rating: rating || null, lang, website: String(form.get("website") ?? "") }),
+        body: JSON.stringify({ name, message, rating: rating || null, lang, consent: agreed, website: String(form.get("website") ?? "") }),
       });
       if (!res.ok) throw new Error(String(res.status));
       setState("sent");
@@ -104,6 +109,7 @@ export function FeedbackBox({ lang }: { lang: Locale }) {
                 onClick={() => {
                   setState("idle");
                   setRating(0);
+                  setAgreed(false);
                 }}
                 className="mt-4 text-sm font-semibold text-gold hover:underline"
               >
@@ -164,6 +170,19 @@ export function FeedbackBox({ lang }: { lang: Locale }) {
                 </label>
                 {/* honeypot, hidden from people */}
                 <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+                <ConsentCheckbox
+                  id={`feedback-consent-${lang}`}
+                  lang={lang}
+                  t={consent}
+                  kind="feedback"
+                  tone="dark"
+                  checked={agreed}
+                  onChange={(on) => {
+                    setAgreed(on);
+                    if (on) setConsentError(false);
+                  }}
+                  error={consentError}
+                />
               </div>
 
               {error && (

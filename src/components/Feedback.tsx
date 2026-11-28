@@ -103,7 +103,7 @@ function StoryDiagram({ t, items, onOpen }: { t: Dict["feedback"]; items: Feedba
                     active === i ? "scale-125 ring-gold shadow-[0_0_30px_-4px_rgba(245,179,1,0.7)]" : "ring-white/25 hover:ring-gold"
                   }`}
                 >
-                  <Image src={f.src} alt="" fill sizes="96px" className="object-cover object-top transition-transform duration-500 group-hover:scale-110" />
+                  <Image src={f.src} alt={f.caption} fill sizes="96px" className="object-cover object-top transition-transform duration-500 group-hover:scale-110" />
                   <span className="absolute inset-0 bg-midnight/25 transition-opacity duration-300 group-hover:opacity-0" />
                 </button>
               </span>
@@ -118,7 +118,7 @@ function StoryDiagram({ t, items, onOpen }: { t: Dict["feedback"]; items: Feedba
           <span className="keep-light flex h-[34%] w-[34%] items-center justify-center rounded-full bg-white p-[6%]">
             <LogoSymbol className="h-full w-auto" />
           </span>
-          <span className="mt-[6%] text-2xl font-bold leading-none text-gold sm:text-3xl lg:text-4xl">{items.length}</span>
+          <span className="mt-[6%] text-2xl font-bold leading-none text-gold sm:text-3xl lg:text-4xl">{items.length}</span>{" "}
           <span className="mt-1 px-2 text-[0.5rem] font-semibold uppercase leading-tight tracking-[0.16em] text-mist sm:text-[0.62rem]">
             {t.stories}
           </span>
@@ -127,20 +127,22 @@ function StoryDiagram({ t, items, onOpen }: { t: Dict["feedback"]; items: Feedba
 
       {/* caption of the hovered story */}
       <p aria-live="polite" className="mx-auto mt-3 flex min-h-10 max-w-md items-center justify-center gap-2 px-2 text-center text-xs text-mist">
-        {active !== null ? (
+        {active !== null && (
           <>
             <Icon name="check" className="h-4 w-4 shrink-0 text-gold" />
             <span className="text-white">{items[active].caption}</span>
-          </>
-        ) : (
-          <>
-            <Icon name="plus" className="h-4 w-4 shrink-0 text-gold" />
-            {t.hint}
           </>
         )}
       </p>
     </div>
   );
+}
+
+/** "Amina · Summer programme, USA · 2025 — Go4Visa helped with: CV, mock interview. Shared with the student's permission." */
+function visaCaption(t: Dict["feedback"], v: VisaItem) {
+  if (!v.story) return t.permission;
+  const { name, programme, year, helpedWith } = v.story;
+  return `${name} · ${programme} · ${year} — ${t.helpedWith}: ${helpedWith}. ${t.permission}`;
 }
 
 /** Horizontal, swipeable row of visa stickers; each card opens the photo viewer. */
@@ -203,13 +205,13 @@ function VisaWall({ t, visas, onOpen }: { t: Dict["feedback"]; visas: VisaItem[]
               <button
                 type="button"
                 onClick={() => onOpen(i)}
-                aria-label={`${t.open}: ${t.visaGranted}`}
+                aria-label={`${t.open}: ${v.story ? visaCaption(t, v) : t.visaAlt}`}
                 className="group block w-full overflow-hidden rounded-brand bg-white/[0.04] text-start ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.07] hover:shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] hover:ring-gold/50"
               >
                 <span className="relative block aspect-[7/5] overflow-hidden bg-midnight">
                   <Image
                     src={v.src}
-                    alt=""
+                    alt={t.visaAlt}
                     fill
                     sizes="(min-width: 640px) 14.5rem, 13rem"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -219,15 +221,11 @@ function VisaWall({ t, visas, onOpen }: { t: Dict["feedback"]; visas: VisaItem[]
                     <Icon name="plus" className="h-4 w-4" />
                   </span>
                 </span>
-                <span className="flex items-center gap-2.5 border-t border-white/10 px-3 py-2.5">
-                  <span className="keep-light flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white p-1">
+                <span className="flex min-h-14 items-start gap-2.5 border-t border-white/10 px-3 py-2.5">
+                  <span className="keep-light mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white p-1">
                     <LogoSymbol className="h-full w-auto" />
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">Go4Visa</span>
-                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[0.65rem] font-bold text-midnight">
-                    <Icon name="check" className="h-3 w-3" />
-                    {t.visaGranted}
-                  </span>
+                  <span className="min-w-0 flex-1 text-xs leading-snug text-mist">{visaCaption(t, v)}</span>
                 </span>
               </button>
             </li>
@@ -264,12 +262,14 @@ export function Feedback({
   viewer,
   items,
   visas,
+  consent,
 }: {
   lang: Locale;
   t: Dict["feedback"];
   viewer: Dict["gallery"];
   items: FeedbackItem[];
   visas: VisaItem[];
+  consent: Dict["consent"];
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const onIndex = useCallback((i: number) => setOpen(i), []);
@@ -290,9 +290,9 @@ export function Feedback({
     width: v.width,
     height: v.height,
     tag: "milestones",
-    alt: t.visaGranted,
+    alt: visaCaption(t, v),
   }));
-  const visaLabel = useCallback(() => t.visaGranted, [t.visaGranted]);
+  const visaLabel = useCallback(() => t.visasEyebrow, [t.visasEyebrow]);
 
   return (
     <section id="feedback" aria-labelledby="feedback-title" className="relative overflow-hidden bg-navy py-10 md:py-12">
@@ -313,7 +313,7 @@ export function Feedback({
           {t.note}
         </p>
 
-        <FeedbackBox lang={lang} />
+        <FeedbackBox lang={lang} consent={consent} />
       </div>
 
       <AnimatePresence>

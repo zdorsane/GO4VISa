@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Directory, DirectorySkeleton } from "@/components/scholarships/Directory";
 import { ScholarshipsHero } from "@/components/scholarships/ScholarshipsHero";
 import { Newsletter } from "@/components/Newsletter";
-import { hasLocale, languageAlternates } from "@/lib/i18n";
+import { getDictionary } from "@/lib/content";
+import { hasLocale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/metadata";
 import { getPlatformDict } from "@/lib/platform-i18n";
 import { getPublicScholarships, toListItem } from "@/lib/server/public";
 import { localize } from "@/lib/scholarships";
@@ -13,12 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/scholarshi
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const t = getPlatformDict(lang).directory;
-  return {
-    title: t.title,
-    description: t.lead,
-    alternates: { canonical: `/${lang}/scholarships`, languages: languageAlternates("/scholarships") },
-    openGraph: { title: `${t.title} · Go4Visa`, description: t.lead, url: `/${lang}/scholarships` },
-  };
+  return pageMetadata({ lang, path: "/scholarships", title: t.title, description: `${t.lead} ${t.independence}` });
 }
 
 export default async function ScholarshipsPage({ params }: PageProps<"/[lang]/scholarships">) {
@@ -48,7 +45,7 @@ export default async function ScholarshipsPage({ params }: PageProps<"/[lang]/sc
           </Suspense>
         </div>
       </section>
-      <Newsletter lang={lang} />
+      <Newsletter lang={lang} consent={getDictionary(lang).consent} />
     </>
   );
 }

@@ -4,7 +4,7 @@ import { locales } from "@/lib/i18n";
 import { getPublicScholarships } from "@/lib/server/public";
 
 // Bump when static content changes (a fixed date keeps the sitemap prerenderable).
-const LAST_UPDATED = "2026-10-29";
+const LAST_UPDATED = "2026-11-28";
 
 /** One entry per page and language, each listing its other-language version. */
 function entry(path: string, priority: number, lastModified = LAST_UPDATED, changeFrequency: "daily" | "weekly" | "monthly" = "monthly"): MetadataRoute.Sitemap {
@@ -28,5 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry("/how-it-works", 0.9),
     ...entry("/faq", 0.8),
     ...entry("/apply", 0.9),
+    ...entry("/privacy", 0.3, LAST_UPDATED, "monthly"),
+    ...entry("/terms", 0.3, LAST_UPDATED, "monthly"),
   ];
 }

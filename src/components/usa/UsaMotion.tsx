@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, type PointerEvent, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
 import { useReducedMotion } from "@/lib/motion";
 
@@ -28,63 +27,6 @@ export function SplitWords({ text, className = "", as = "h2" }: { text: string; 
         </span>
       ))}
     </Tag>
-  );
-}
-
-/** Card that tilts towards the pointer in 3D, with a glare following it. */
-export function Tilt({ children, className = "", max = 9 }: { children: ReactNode; className?: string; max?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const rx = useSpring(useTransform(py, [0, 1], [max, -max]), { stiffness: 180, damping: 18 });
-  const ry = useSpring(useTransform(px, [0, 1], [-max, max]), { stiffness: 180, damping: 18 });
-  const glare = useTransform([px, py], ([x, y]) => `radial-gradient(circle at ${Number(x) * 100}% ${Number(y) * 100}%, rgba(255,255,255,0.28), transparent 55%)`);
-
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduce || e.pointerType !== "mouse" || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    px.set((e.clientX - r.left) / r.width);
-    py.set((e.clientY - r.top) / r.height);
-  };
-  const leave = () => {
-    px.set(0.5);
-    py.set(0.5);
-  };
-
-  return (
-    <motion.div
-      ref={ref}
-      onPointerMove={move}
-      onPointerLeave={leave}
-      style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformPerspective: 900 }}
-      className={`group/tilt relative h-full [transform-style:preserve-3d] ${className}`}
-    >
-      {children}
-      {!reduce && <motion.span aria-hidden style={{ background: glare }} className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover/tilt:opacity-100" />}
-    </motion.div>
-  );
-}
-
-/** Soft gold light that follows the pointer across a card. */
-export function Spotlight({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
-    el.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
-  };
-  return (
-    <div ref={ref} onPointerMove={move} className={`group/spot relative ${className}`}>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover/spot:opacity-100"
-        style={{ background: "radial-gradient(380px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(245,179,1,0.16), transparent 60%)" }}
-      />
-      {children}
-    </div>
   );
 }
 

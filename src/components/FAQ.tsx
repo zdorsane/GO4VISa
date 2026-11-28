@@ -101,7 +101,7 @@ export function FAQ({ t, showHeading = true }: { t: Dict["faq"]; showHeading?: b
             <span className="min-w-0 flex-1">
               <span className="block text-[0.7rem] font-semibold tracking-widest text-ocean">
                 {String(index + 1).padStart(2, "0")}
-              </span>
+              </span>{" "}
               <span className="mt-0.5 block break-words text-[0.95rem] font-semibold leading-snug text-midnight hyphens-auto md:text-base">{item.q}</span>
             </span>
             <span
@@ -114,24 +114,23 @@ export function FAQ({ t, showHeading = true }: { t: Dict["faq"]; showHeading?: b
             </span>
           </button>
         </h3>
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              id={panelId}
-              role="region"
-              aria-labelledby={btnId}
-              initial={reduce ? false : { height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              transition={{ duration: 0.35, ease }}
-              className="overflow-hidden"
-            >
-              <div className="px-4 pb-5 text-[0.95rem] md:pe-6 md:ps-[4.75rem]">
-                <Answer item={item} reduce={reduce} />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Every answer is in the page (search engines, find-in-page, no-JavaScript readers);
+            closed ones collapse to zero height and are inert. */}
+        <div
+          id={panelId}
+          role="region"
+          aria-labelledby={btnId}
+          inert={!isOpen}
+          className={`grid transition-[grid-template-rows,opacity] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            isOpen ? "grid-rows-[1fr] opacity-100 duration-[350ms]" : "grid-rows-[0fr] opacity-0 duration-300"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="px-4 pb-5 text-[0.95rem] md:pe-6 md:ps-[4.75rem]">
+              <Answer item={item} reduce={reduce} />
+            </div>
+          </div>
+        </div>
       </motion.li>
     );
   }
@@ -174,7 +173,7 @@ export function FAQ({ t, showHeading = true }: { t: Dict["faq"]; showHeading?: b
                       className="absolute inset-0 rounded-full bg-midnight shadow-[0_10px_25px_-10px_rgba(11,45,91,0.6)]"
                     />
                   )}
-                  <span className="relative">{t.cats[c]}</span>
+                  <span className="relative">{t.cats[c]}</span>{" "}
                   <span
                     className={`relative rounded-full px-2 py-0.5 text-[0.7rem] ${
                       active ? "bg-gold text-midnight" : "bg-white text-slate ring-1 ring-line"

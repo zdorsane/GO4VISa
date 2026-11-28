@@ -9,5 +9,5 @@ export function Flag({ code, className = "h-4 w-6" }: { code: string | null | un
   const c = code?.toLowerCase();
   if (!c || !AVAILABLE.has(c)) return <Icon name="globe" className={className.replace(/w-\S+/, "") + " text-ocean"} aria-hidden />;
   // eslint-disable-next-line @next/next/no-img-element -- tiny local SVGs
-  return <img src={`/flags/${c}.svg`} alt="" aria-hidden className={`${className} shrink-0 rounded-[3px] object-cover shadow-sm ring-1 ring-black/5`} />;
+  return <img src={`/flags/${c}.svg`} alt={`${c.toUpperCase()} flag`} aria-hidden className={`${className} shrink-0 rounded-[3px] object-cover shadow-sm ring-1 ring-black/5`} />;
 }

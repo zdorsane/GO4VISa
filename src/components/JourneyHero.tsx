@@ -43,7 +43,7 @@ export function JourneyHero({
         <Reveal>
           <p className="label-caps text-gold">{t.eyebrow}</p>
           <h1 id="page-title" className="mt-4 text-[2.2rem] font-bold leading-[1.05] text-white md:text-[3.4rem]">
-            {t.heroTitleA}
+            {t.heroTitleA}{" "}
             <span className="block bg-linear-to-r from-gold to-amber bg-clip-text text-transparent">{t.heroTitleB}</span>
           </h1>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-mist md:text-base">{t.heroLead}</p>

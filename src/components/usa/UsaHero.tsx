@@ -34,7 +34,7 @@ export function UsaHero({ lang, t }: { lang: Locale; t: UsaSummerDict["hero"] })
   return (
     <section ref={ref} className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-midnight pb-24 pt-[calc(var(--g4v-header-h)+3rem)]">
       <motion.div aria-hidden style={reduce ? undefined : { y: bgY }} className="absolute inset-0 -z-20 scale-110">
-        <Image src={photos.nycSunset.src} alt="" fill priority placeholder="blur" sizes="100vw" className="g4v-kenburns object-cover object-[60%_center]" />
+        <Image src={photos.nycSunset.src} alt={photos.nycSunset.alt} fill priority placeholder="blur" sizes="100vw" className="g4v-kenburns object-cover object-[60%_center]" />
       </motion.div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-midnight/95 via-midnight/70 to-midnight/10 rtl:bg-linear-to-l" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-linear-to-t from-midnight to-transparent" />
@@ -98,7 +98,7 @@ export function UsaHero({ lang, t }: { lang: Locale; t: UsaSummerDict["hero"] })
               {t.primary}
               <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
             </Link>
-            <a href="#experience" className={buttonClasses("outline-light", "!px-7 !py-4 uppercase tracking-wider backdrop-blur-sm sm:whitespace-nowrap rtl:tracking-normal")}>
+            <a href="#summer" className={buttonClasses("outline-light", "!px-7 !py-4 uppercase tracking-wider backdrop-blur-sm sm:whitespace-nowrap rtl:tracking-normal")}>
               {t.secondary}
               <Icon name="chevron" className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
             </a>
@@ -119,7 +119,7 @@ export function UsaHero({ lang, t }: { lang: Locale; t: UsaSummerDict["hero"] })
               className={`absolute rounded-2xl bg-white p-2 pb-9 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] keep-light ${c.className}`}
             >
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-                <Image src={c.photo.src} alt="" fill placeholder="blur" sizes="18rem" className="object-cover" />
+                <Image src={c.photo.src} alt={c.photo.alt} fill placeholder="blur" sizes="18rem" className="object-cover" />
               </div>
               <figcaption className="absolute inset-x-3 bottom-2.5 flex items-center justify-between text-[0.7rem] font-bold uppercase tracking-widest text-midnight">
                 {c.place}
@@ -131,7 +131,7 @@ export function UsaHero({ lang, t }: { lang: Locale; t: UsaSummerDict["hero"] })
       </motion.div>
 
       <a
-        href="#experience"
+        href="#summer"
         className="absolute bottom-4 start-1/2 flex -translate-x-1/2 flex-col items-center gap-2 px-5 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-white/60 hover:text-white rtl:translate-x-1/2"
       >
         {t.scroll}

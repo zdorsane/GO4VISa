@@ -5,6 +5,8 @@ import { db, hasDatabase } from "@/lib/server/db";
 const Body = z.object({
   email: z.email().trim().toLowerCase().max(254),
   lang: z.enum(["fr", "en", "ar"]).default("fr"),
+  // the Privacy Policy box must be ticked
+  consent: z.literal(true),
   // honeypot: real visitors never see or fill this field
   website: z.string().max(0).optional(),
 });

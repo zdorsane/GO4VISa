@@ -8,6 +8,8 @@ const Body = z.object({
   message: z.string().trim().min(10).max(1000),
   rating: z.number().int().min(1).max(5).nullable().default(null),
   lang: z.enum(["fr", "en", "ar"]).default("fr"),
+  // the Privacy Policy box must be ticked
+  consent: z.literal(true),
   // honeypot: real visitors never see or fill this field
   website: z.string().max(0).optional(),
 });

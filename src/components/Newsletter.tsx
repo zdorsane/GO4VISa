@@ -1,28 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import { ConsentCheckbox } from "@/components/ui/ConsentCheckbox";
 import { Icon } from "@/components/ui/Icon";
+import type { Dict } from "@/lib/content";
 import { getPlatformDict } from "@/lib/platform-i18n";
 import type { Locale } from "@/lib/i18n";
 
-type State = "idle" | "sending" | "ok" | "already" | "invalid" | "error";
+type State = "idle" | "sending" | "ok" | "already" | "invalid" | "consent" | "error";
 
 /** Newsletter sign-up band, stored in the newsletter_subscribers table. */
-export function Newsletter({ lang }: { lang: Locale }) {
+export function Newsletter({ lang, consent }: { lang: Locale; consent: Dict["consent"] }) {
   const t = getPlatformDict(lang).newsletter;
   const [state, setState] = useState<State>("idle");
+  const [agreed, setAgreed] = useState(false);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const email = String(form.get("email") ?? "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setState("invalid");
+    if (!agreed) return setState("consent");
     setState("sending");
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, lang, website: String(form.get("website") ?? "") }),
+        body: JSON.stringify({ email, lang, consent: agreed, website: String(form.get("website") ?? "") }),
       });
       const data = await res.json().catch(() => ({}));
       setState(res.ok ? (data.status === "already" ? "already" : "ok") : data.error === "invalid" ? "invalid" : "error");
@@ -74,6 +78,21 @@ export function Newsletter({ lang }: { lang: Locale }) {
                 >
                   {state === "sending" ? "…" : t.cta}
                 </button>
+              </div>
+              <div className="mt-4">
+                <ConsentCheckbox
+                  id="newsletter-consent"
+                  lang={lang}
+                  t={consent}
+                  kind="newsletter"
+                  tone="dark"
+                  checked={agreed}
+                  onChange={(on) => {
+                    setAgreed(on);
+                    if (on && state === "consent") setState("idle");
+                  }}
+                  error={state === "consent"}
+                />
               </div>
               <p id="newsletter-status" role="status" className={`mt-3 min-h-5 text-sm ${state === "ok" || state === "already" ? "text-emerald-300" : "text-red-200"}`}>
                 {message}

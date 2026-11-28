@@ -88,8 +88,20 @@ export function Footer({
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-brand py-4 text-center text-xs sm:text-start">
-          <p>© <CurrentYear /> Go4Visa. {t.rights}</p>
+        <div className="container-brand py-4 text-center text-xs leading-relaxed sm:text-start">
+          <div>
+            © <CurrentYear /> Go4Visa · {site.owner}, {t.owner} · {t.kind} · {t.notAffiliated} ·{" "}
+            <nav aria-label={t.legalNav} className="inline">
+              <Link href={`/${lang}/privacy`} className="underline-offset-2 hover:text-gold hover:underline">
+                {t.privacy}
+              </Link>{" "}
+              ·{" "}
+              <Link href={`/${lang}/terms`} className="underline-offset-2 hover:text-gold hover:underline">
+                {t.terms}
+              </Link>
+            </nav>
+            .
+          </div>
         </div>
       </div>
     </footer>

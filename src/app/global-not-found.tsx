@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Montserrat } from "next/font/google";
 import { LogoSymbol } from "@/components/brand/Logo";
 import { buttonClasses } from "@/components/ui/Button";
 import "./globals.css";
-
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "404 · Go4Visa",
@@ -19,7 +11,7 @@ export const metadata: Metadata = {
 /** 404 for URLs that match no route at all (the root layout lives under [lang]). */
 export default function GlobalNotFound() {
   return (
-    <html lang="en" className={`${montserrat.variable} antialiased`}>
+    <html lang="en" className="antialiased">
       <body>
         <main className="pattern-flight flex min-h-svh items-center">
           <div className="container-brand flex flex-col items-center text-center">
