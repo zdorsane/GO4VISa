@@ -3,7 +3,15 @@ import { site, whatsappHref, type Dict } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 import { LogoSymbol, Wordmark } from "./brand/Logo";
 import { CurrentYear } from "./ui/CurrentYear";
+import { Icon, type IconName } from "./ui/Icon";
 
+const roundLink =
+  "flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-mist ring-1 ring-white/15 transition-colors hover:bg-gold hover:text-midnight hover:ring-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+
+/**
+ * Compact footer: brand, the main pages and contact on one band (stacked and centred
+ * on phones), then a slim legal bar.
+ */
 export function Footer({
   lang,
   t,
@@ -15,30 +23,34 @@ export function Footer({
   ui: Dict["ui"];
   nav: Dict["nav"];
 }) {
-  const socials = site.socials.filter((s) => s.href);
   const whatsapp = whatsappHref();
+  const links = [...nav.pages, ...nav.sections.filter((s) => s.path === "#contact")];
+  const channels: { name: string; href: string; icon: IconName; title: string }[] = [
+    ...(whatsapp ? [{ name: "WhatsApp", href: whatsapp, icon: "whatsapp" as const, title: `WhatsApp ${site.whatsappDisplay}` }] : []),
+    ...site.socials
+      .filter((s) => s.href)
+      .map((s) => ({ name: s.name, href: s.href, icon: s.name.toLowerCase() as IconName, title: `${s.name} ${s.handle}`.trim() })),
+  ];
+
   return (
-    <footer className="border-t border-white/10 bg-midnight text-mist">
-      <div className="container-brand grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:py-12 lg:grid-cols-[1.4fr_1fr_1.2fr] lg:gap-12">
-        <div className="col-span-2 lg:col-span-1">
-          <Link href={`/${lang}`} aria-label={ui.homeLabel} className="inline-flex items-center gap-3">
-            <LogoSymbol variant="white" className="h-11 w-auto" />
-            <Wordmark variant="white" className="text-2xl" />
+    <footer className="relative bg-midnight text-mist">
+      <div aria-hidden className="h-px bg-linear-to-r from-transparent via-gold/60 to-transparent" />
+
+      {/* phones: stacked and centred · md: brand + contact, links underneath · xl: one line */}
+      <div className="container-brand flex flex-col items-center gap-6 py-8 text-center md:grid md:grid-cols-[auto_auto] md:items-center md:justify-between md:gap-x-10 md:gap-y-5 md:text-start xl:grid-cols-[auto_1fr_auto] xl:py-9">
+        <div className="flex flex-col items-center gap-1.5 md:items-start">
+          <Link href={`/${lang}`} aria-label={ui.homeLabel} className="inline-flex items-center gap-2.5">
+            <LogoSymbol variant="white" className="h-9 w-auto" />
+            <Wordmark variant="white" className="text-xl" />
           </Link>
-          <p className="label-caps mt-4 !text-[0.65rem] text-gold">{site.tagline}</p>
-          <p className="mt-3 max-w-xs text-sm">{t.closing}</p>
+          <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-gold rtl:tracking-normal">{site.tagline}</p>
         </div>
 
-        <nav aria-label={t.footerNav}>
-          <h2 className="text-sm font-semibold text-white">{t.quickLinks}</h2>
-          <ul className="mt-3 space-y-0.5 text-sm">
-            {[
-              { label: nav.home, path: "" },
-              ...nav.pages,
-              ...nav.sections.filter((s) => ["#services", "#feedback", "#contact"].includes(s.path)),
-            ].map((n) => (
-              <li key={n.path || "home"}>
-                <Link href={`/${lang}${n.path}`} className="inline-block py-1 hover:text-gold">
+        <nav aria-label={t.footerNav} className="md:col-span-2 md:row-start-2 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:justify-self-center">
+          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm md:justify-start xl:flex-nowrap xl:whitespace-nowrap">
+            {links.map((n) => (
+              <li key={n.path}>
+                <Link href={`/${lang}${n.path}`} className="transition-colors hover:text-gold">
                   {n.label}
                 </Link>
               </li>
@@ -46,62 +58,39 @@ export function Footer({
           </ul>
         </nav>
 
-
-        <div>
-          <h2 className="text-sm font-semibold text-white">{t.contact}</h2>
-          <ul className="mt-3 space-y-0.5 text-sm">
-            <li>
-              <a href={`mailto:${site.contactEmail}`} className="inline-block break-all py-1 hover:text-gold">
-                {site.contactEmail}
+        <ul aria-label={t.contact} className="flex flex-wrap items-center justify-center gap-2 md:col-start-2 md:row-start-1 md:flex-nowrap md:justify-self-end xl:col-start-3">
+          <li>
+            <a
+              href={`mailto:${site.contactEmail}`}
+              className="flex h-9 items-center gap-2 rounded-full bg-white/5 pe-4 ps-3 text-sm text-mist ring-1 ring-white/15 transition-colors hover:bg-gold hover:text-midnight hover:ring-gold"
+            >
+              <Icon name="mail" className="h-4 w-4 shrink-0" />
+              <span dir="ltr">{site.contactEmail}</span>
+            </a>
+          </li>
+          {channels.map((c) => (
+            <li key={c.name}>
+              <a href={c.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.socialOn} ${c.name}`} title={c.title} className={roundLink}>
+                <Icon name={c.icon} className="h-4 w-4" />
               </a>
             </li>
-            {whatsapp && (
-              <li>
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-block py-1 hover:text-gold">
-                  WhatsApp: <span dir="ltr" className="whitespace-nowrap">{site.whatsappDisplay}</span>
-                </a>
-              </li>
-            )}
-            {site.phoneHref && (
-              <li>
-                <a href={site.phoneHref} dir="ltr" className="inline-block py-1 hover:text-gold rtl:text-end">
-                  {site.phone}
-                </a>
-              </li>
-            )}
-            {socials
-              .filter((s) => s.handle)
-              .map((s) => (
-                <li key={s.name}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-block break-all py-1 hover:text-gold">
-                    {s.name}: <span dir="ltr">{s.handle}</span>
-                  </a>
-                </li>
-              ))}
-            <li>
-              <a href={site.url} className="inline-block py-1 hover:text-gold">
-                {site.domain}
-              </a>
-            </li>
-          </ul>
-        </div>
+          ))}
+        </ul>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-brand py-4 text-center text-xs leading-relaxed sm:text-start">
-          <div>
-            © <CurrentYear /> Go4Visa · {site.owner}, {t.owner} · {t.kind} · {t.notAffiliated} ·{" "}
-            <nav aria-label={t.legalNav} className="inline">
-              <Link href={`/${lang}/privacy`} className="underline-offset-2 hover:text-gold hover:underline">
-                {t.privacy}
-              </Link>{" "}
-              ·{" "}
-              <Link href={`/${lang}/terms`} className="underline-offset-2 hover:text-gold hover:underline">
-                {t.terms}
-              </Link>
-            </nav>
-            .
-          </div>
+        <div className="container-brand flex flex-col items-center gap-1.5 py-4 text-center text-[0.7rem] leading-relaxed text-mist/75 md:flex-row md:flex-wrap md:justify-between md:gap-x-6 md:text-start">
+          <p>
+            © <CurrentYear /> Go4Visa · {site.owner}, {t.owner} · {t.kind} · {t.notAffiliated}.
+          </p>
+          <nav aria-label={t.legalNav} className="flex gap-4">
+            <Link href={`/${lang}/privacy`} className="transition-colors hover:text-gold">
+              {t.privacy}
+            </Link>
+            <Link href={`/${lang}/terms`} className="transition-colors hover:text-gold">
+              {t.terms}
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>
