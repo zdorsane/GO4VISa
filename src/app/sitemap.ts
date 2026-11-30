@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/content";
 import { locales } from "@/lib/i18n";
+import { languageUrls } from "@/lib/seo";
 import { getPublicScholarships } from "@/lib/server/public";
 
 // Bump when static content changes (a fixed date keeps the sitemap prerenderable).
@@ -8,9 +8,9 @@ const LAST_UPDATED = "2026-11-28";
 
 /** One entry per page and language, each listing its other-language version. */
 function entry(path: string, priority: number, lastModified = LAST_UPDATED, changeFrequency: "daily" | "weekly" | "monthly" = "monthly"): MetadataRoute.Sitemap {
-  const languages = Object.fromEntries(locales.map((l) => [l, `${site.url}/${l}${path}`]));
+  const languages = languageUrls(path);
   return locales.map((l) => ({
-    url: `${site.url}/${l}${path}`,
+    url: languages[l],
     lastModified,
     changeFrequency,
     priority,

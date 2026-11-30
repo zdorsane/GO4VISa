@@ -7,6 +7,7 @@ import { Newsletter } from "@/components/Newsletter";
 import { getDictionary } from "@/lib/content";
 import { hasLocale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/metadata";
+import { absoluteUrl } from "@/lib/seo";
 import { getPlatformDict } from "@/lib/platform-i18n";
 import { getPublicScholarships, toListItem } from "@/lib/server/public";
 import { localize } from "@/lib/scholarships";
@@ -30,7 +31,7 @@ export default async function ScholarshipsPage({ params }: PageProps<"/[lang]/sc
     name: t.title,
     itemListElement: items
       .filter((s) => s.deadline_status !== "closed")
-      .map((s, i) => ({ "@type": "ListItem", position: i + 1, url: `/${lang}/scholarships/${s.slug}`, name: s.title })),
+      .map((s, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/${lang}/scholarships/${s.slug}`), name: s.title })),
   };
 
   return (

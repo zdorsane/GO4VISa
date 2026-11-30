@@ -1,20 +1,55 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, site } from "@/lib/content";
-import { hasLocale, isRtl, locales } from "@/lib/i18n";
+import { hasLocale, isRtl, locales, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/metadata";
+import { absoluteUrl, SITE_URL } from "@/lib/seo";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { THEME_SCRIPT } from "@/components/ThemeToggle";
 import "../globals.css";
 
-// Generic search terms only: no programme, sponsor or organisation names.
-const KEYWORDS = {
-  en: ["study abroad Algeria", "scholarships for Algerian students", "international opportunities for students", "educational consultancy"],
-  fr: ["étudier à l'étranger Algérie", "bourses pour étudiants algériens", "opportunités internationales pour étudiants", "conseil en éducation"],
-  ar: ["الدراسة في الخارج الجزائر", "منح دراسية للطلاب الجزائريين", "فرص دولية للطلبة", "استشارات تعليمية"],
-};
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+
+/** Organization + WebSite structured data, on every page of the language. */
+function siteJsonLd(lang: Locale) {
+  const telephone = `+${site.whatsapp}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": ORGANIZATION_ID,
+        name: site.name,
+        url: SITE_URL,
+        logo: absoluteUrl("/assets/go4visa-logo.jpg"),
+        description: getDictionary(lang).meta.description,
+        email: site.contactEmail,
+        telephone,
+        areaServed: "DZ",
+        address: { "@type": "PostalAddress", addressCountry: "DZ" },
+        founder: { "@type": "Person", name: site.owner },
+        sameAs: site.socials.filter((s) => s.href).map((s) => s.href),
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          email: site.contactEmail,
+          telephone,
+          availableLanguage: ["English", "French", "Arabic"],
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: site.name,
+        url: SITE_URL,
+        inLanguage: lang,
+        publisher: { "@id": ORGANIZATION_ID },
+      },
+    ],
+  };
+}
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -28,9 +63,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const home = pageMetadata({ lang, path: "", title: t.title, description: t.description });
   return {
     ...home,
-    metadataBase: new URL(site.url),
+    metadataBase: new URL(SITE_URL),
     title: { default: t.title, template: "%s · Go4Visa" },
-    keywords: ["Go4Visa", ...KEYWORDS[lang]],
     openGraph: {
       ...home.openGraph,
       alternateLocale: locales.filter((l) => l !== lang).map((l) => getDictionary(l).meta.ogLocale),
@@ -63,6 +97,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd(lang)).replace(/</g, "\\u003c") }}
+        />
         <ScrollProgress />
         <Navbar lang={lang} ui={t.ui} nav={t.nav} />
         <main id="main" className="flex-1">

@@ -7,12 +7,13 @@
  * marked `// TODO(content)` — nothing has been invented.
  */
 import type { Locale } from "./i18n";
+import { SITE_URL } from "./seo";
 
 /** Language-independent details. */
 export const site = {
   name: "Go4Visa",
-  // official address of the site (go4visa.vercel.app redirects here, see next.config.ts); also used for SEO, sitemap and share previews
-  url: "https://go4visa.net",
+  // official address of the site (see SITE_URL in seo.ts)
+  url: SITE_URL,
   domain: "go4visa.net",
   email: "go4visa.consultation@gmail.com",
   // address shown to visitors in the footer and the contact section

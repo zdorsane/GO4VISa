@@ -15,11 +15,3 @@ export function hasLocale(value: string): value is Locale {
 export function isRtl(lang: Locale) {
   return lang === "ar";
 }
-
-/** hreflang map for a path (without the locale prefix), e.g. "/apply". */
-export function languageAlternates(path = "") {
-  return {
-    ...Object.fromEntries(locales.map((l) => [l, `/${l}${path}`])),
-    "x-default": `/${defaultLocale}${path}`,
-  } as Record<Locale | "x-default", string>;
-}

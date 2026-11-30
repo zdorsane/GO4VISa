@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/content";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/admin"] },
-    sitemap: `${site.url}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

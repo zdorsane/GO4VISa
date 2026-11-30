@@ -10,12 +10,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // go4visa.net is the official address: the Vercel address answers with a 301 to the same page there
+      // www.go4visa.net is the official address (SITE_URL in src/lib/seo.ts): the Vercel address answers with a 301 to the same page there
       // (this exact host only, so preview deployments keep working)
       {
         source: "/:path*",
         has: [{ type: "host", value: "go4visa.vercel.app" }],
-        destination: "https://go4visa.net/:path*",
+        destination: "https://www.go4visa.net/:path*",
         statusCode: 301,
       },
       // The old destination pages were replaced by the scholarship directory: keep shared links working.

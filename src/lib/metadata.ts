@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getDictionary } from "./content";
-import { languageAlternates, type Locale } from "./i18n";
+import type { Locale } from "./i18n";
+import { buildAlternates } from "./seo";
 
 type Image = { url: string; width?: number; height?: number; alt?: string };
 
@@ -27,16 +28,16 @@ export function pageMetadata({
   images?: Image[];
   type?: "website" | "article";
 }): Metadata {
-  const url = `/${lang}${path}`;
+  const alternates = buildAlternates(lang, path);
   const shareTitle = path ? `${title} · Go4Visa` : title;
   return {
     title,
     description,
-    alternates: { canonical: url, languages: languageAlternates(path) },
+    alternates,
     openGraph: {
       type,
       siteName: "Go4Visa",
-      url,
+      url: alternates.canonical,
       title: shareTitle,
       description,
       locale: getDictionary(lang).meta.ogLocale,
